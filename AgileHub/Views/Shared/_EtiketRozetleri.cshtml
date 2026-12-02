@@ -1,0 +1,18 @@
+@model IEnumerable<Etiket?>
+@*
+    Görevin etiketlerini renkli rozetler olarak gösterir; etiket yoksa hiçbir şey basmaz.
+    Kullanım: <partial name="_EtiketRozetleri" model="gorev.GorevEtiketler.Select(ge => ge.Etiket)" />
+    (Sorguda .Include(g => g.GorevEtiketler).ThenInclude(ge => ge.Etiket) gerekir.)
+*@
+@{
+    var etiketler = Model.OfType<Etiket>().OrderBy(e => e.Ad).ToList();
+}
+@if (etiketler.Count > 0)
+{
+    <span class="d-inline-flex flex-wrap gap-1">
+        @foreach (var etiket in etiketler)
+        {
+            <partial name="_EtiketRozeti" model="etiket" />
+        }
+    </span>
+}

@@ -1,0 +1,21 @@
+@model EtiketOzeti
+@{
+    ViewData["Title"] = "Etiketi sil";
+}
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="alert alert-danger">
+    <partial name="_EtiketRozeti" model="new Etiket { Id = Model.Id, Ad = Model.Ad, Renk = Model.Renk }" />
+    etiketini silmek üzeresiniz. Bu işlem geri alınamaz.
+</div>
+
+@if (Model.GorevSayisi > 0)
+{
+    <p>Bu etiket <strong>@Model.GorevSayisi</strong> görevde kullanılıyor; silinince o görevlerden de kalkar. Görevlerin kendisi silinmez.</p>
+}
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+</form>
