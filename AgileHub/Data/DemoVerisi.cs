@@ -34,7 +34,8 @@ namespace AgileHub.Data
             int OlusturmaGun,
             string[] Uyeler,
             SprintTanimi[] Sprintler,
-            GorevTanimi[] Backlog);
+            GorevTanimi[] Backlog,
+            string[]? EkYoneticiler = null);
 
         private static readonly (string Anahtar, string Email, string Ad, string Soyad)[] EkipUyeleri =
         [
@@ -84,7 +85,8 @@ namespace AgileHub.Data
                 new("Çevrimdışı modda son verileri göster", GorevOnceligi.Yuksek, 8, "admin"),
                 new("Karanlık tema desteği", GorevOnceligi.Dusuk, 3, null, GorevDurumu.Yapilacak, null, "İyileştirme"),
                 new("Bildirim izni ekranı", GorevOnceligi.Dusuk, null, "esra")
-            ]),
+            ],
+            ["burcu"]),
 
             new("AgileHub Web", "ASP.NET Core ile proje yönetim portalı ve ortak Web API", -38, Ekip,
             [
@@ -214,10 +216,14 @@ namespace AgileHub.Data
 
                 foreach (var uye in tanim.Uyeler)
                 {
+                    // Oluşturan (admin) her projede proje yöneticisidir; ek yöneticiler tanımda belirtilir.
+                    var yoneticiMi = uye == "admin" || (tanim.EkYoneticiler?.Contains(uye) ?? false);
+
                     proje.ProjeUyeleri.Add(new ProjeUyesi
                     {
                         KullaniciId = kullanicilar[uye].Id,
-                        KatilmaTarihi = proje.OlusturmaTarihi
+                        KatilmaTarihi = proje.OlusturmaTarihi,
+                        Rol = yoneticiMi ? ProjeRolu.Yonetici : ProjeRolu.Uye
                     });
                 }
 
