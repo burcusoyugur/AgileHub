@@ -81,4 +81,7 @@ namespace AgileHub.Models
 
     // Mobil gövdeyi enum adıyla gönderir: { "durum": "Yapiliyor" }.
     public record GorevDurumIstegi([Required(ErrorMessage = "Durum zorunludur.")] GorevDurumu? Durum);
+
+    // Proje üyesi: KullaniciDto alanları + projedeki rol ("Uye" / "Yonetici").
+    public record ProjeUyeDto(string Id, string Email, string Ad, string Soyad, ProjeRolu Rol);
 }
