@@ -98,6 +98,18 @@
                     <dt class="col-5 text-muted fw-normal">Story point</dt>
                     <dd class="col-7">@(Model.StoryPoint?.ToString() ?? "–")</dd>
 
+                    <dt class="col-5 text-muted fw-normal">Etiketler</dt>
+                    <dd class="col-7">
+                        @if (Model.GorevEtiketler.Any())
+                        {
+                            <partial name="_EtiketRozetleri" model="Model.GorevEtiketler.Select(ge => ge.Etiket)" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">Etiket yok</span>
+                        }
+                    </dd>
+
                     <dt class="col-5 text-muted fw-normal">Oluşturulma</dt>
                     <dd class="col-7 mb-0">@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
                 </dl>

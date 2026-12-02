@@ -130,6 +130,9 @@ else
                                     <span class="small text-muted">@(gorev.StoryPoint is int sp ? $"{sp} SP" : "SP yok")</span>
                                 </div>
 
+                                @* Etiketler SprintServisi.GetirAsync'teki Include ile gelir (Erkim, hafta6/arama-filtre). *@
+                                <partial name="_EtiketRozetleri" model="gorev.GorevEtiketler.Select(ge => ge.Etiket)" />
+
                                 <div class="kanban-atanan small">
                                     @if (gorev.AtananKullanici is null)
                                     {
