@@ -67,5 +67,17 @@ namespace AgileHub.Services
                 yorum.Metin,
                 yorum.OlusturmaTarihi);
         }
+
+        // Include: Kullanici
+        public static ProjeUyeDto ToDto(this ProjeUyesi uye)
+        {
+            var kullanici = uye.Kullanici;
+            return new ProjeUyeDto(
+                uye.KullaniciId,
+                kullanici?.Email ?? string.Empty,
+                kullanici?.Ad ?? string.Empty,
+                kullanici?.Soyad ?? string.Empty,
+                uye.Rol);
+        }
     }
 }

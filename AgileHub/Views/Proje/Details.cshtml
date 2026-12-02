@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = Model.Ad;
     var olusturanBenMiyim = ViewBag.OlusturanBenMiyim as bool? ?? false;
+    var yoneticiMiyim = ViewBag.YoneticiMiyim as bool? ?? false;
+    var kullaniciId = ViewBag.KullaniciId as string;
 }
 
 @if (TempData["Mesaj"] is string mesaj)
@@ -17,11 +19,17 @@
             · @Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")
         </div>
     </div>
-    @if (olusturanBenMiyim)
+    @if (yoneticiMiyim || olusturanBenMiyim)
     {
         <div>
-            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
-            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+            @if (yoneticiMiyim)
+            {
+                <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+            }
+            @if (olusturanBenMiyim)
+            {
+                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+            }
         </div>
     }
 </div>
@@ -79,26 +87,57 @@
         <div class="alert alert-danger">@hata</div>
     }
     <ul class="list-group">
-        @foreach (var uye in Model.ProjeUyeleri.OrderBy(u => u.KatilmaTarihi))
+        @foreach (var uye in Model.ProjeUyeleri.OrderBy(u => u.KatilmaTarihi).ThenBy(u => u.Id))
         {
-            <li class="list-group-item d-flex justify-content-between">
-                <span>@uye.Kullanici?.Ad @uye.Kullanici?.Soyad <span class="text-muted small">@uye.Kullanici?.Email</span></span>
-                @if (uye.KullaniciId == Model.OlusturanKullaniciId)
-                {
-                    <span class="badge bg-secondary">Oluşturan</span>
-                }
-                else if (olusturanBenMiyim)
-                {
-                    <form asp-controller="ProjeUyeleri" asp-action="Cikar" asp-route-projeId="@Model.Id" asp-route-uyeId="@uye.Id" method="post"
-                          onsubmit="return confirm('Bu üyeyi projeden çıkarmak istiyor musunuz?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Çıkar</button>
-                    </form>
-                }
+            var benMiyim = uye.KullaniciId == kullaniciId;
+            var sahipMi = uye.KullaniciId == Model.OlusturanKullaniciId;
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>
+                    @uye.Kullanici?.Ad @uye.Kullanici?.Soyad <span class="text-muted small">@uye.Kullanici?.Email</span>
+                    @if (sahipMi)
+                    {
+                        <span class="badge bg-secondary ms-1">Sahip</span>
+                    }
+                    else if (uye.Rol == ProjeRolu.Yonetici)
+                    {
+                        <span class="badge bg-primary ms-1">Proje yöneticisi</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-dark border ms-1">Üye</span>
+                    }
+                    @if (benMiyim)
+                    {
+                        <span class="text-muted small ms-1">(sen)</span>
+                    }
+                </span>
+                <span class="d-flex flex-wrap gap-2">
+                    @if (yoneticiMiyim && !sahipMi && !benMiyim)
+                    {
+                        <form asp-controller="ProjeUyeleri" asp-action="RolDegistir" asp-route-projeId="@Model.Id" asp-route-uyeId="@uye.Id"
+                              asp-route-rol="@(uye.Rol == ProjeRolu.Yonetici ? ProjeRolu.Uye : ProjeRolu.Yonetici)" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                @(uye.Rol == ProjeRolu.Yonetici ? "Üye yap" : "Yönetici yap")
+                            </button>
+                        </form>
+                        <form asp-controller="ProjeUyeleri" asp-action="Cikar" asp-route-projeId="@Model.Id" asp-route-uyeId="@uye.Id" method="post"
+                              onsubmit="return confirm('Bu üyeyi projeden çıkarmak istiyor musunuz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Çıkar</button>
+                        </form>
+                    }
+                    @if (benMiyim && !sahipMi)
+                    {
+                        <form asp-controller="ProjeUyeleri" asp-action="Ayril" asp-route-projeId="@Model.Id" method="post"
+                              onsubmit="return confirm('Projeden ayrılmak istiyor musun?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Projeden ayrıl</button>
+                        </form>
+                    }
+                </span>
             </li>
         }
     </ul>
 
-    @if (olusturanBenMiyim)
+    @if (yoneticiMiyim)
     {
         <form asp-controller="ProjeUyeleri" asp-action="Ekle" asp-route-projeId="@Model.Id" method="post" class="mt-3">
             <label for="uyeEmail" class="form-label">Üye ekle</label>

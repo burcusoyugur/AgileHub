@@ -11,5 +11,7 @@ namespace AgileHub.Models
         public ApplicationUser? Kullanici { get; set; }
 
         public DateTime KatilmaTarihi { get; set; } = DateTime.Now;
+
+        public ProjeRolu Rol { get; set; } = ProjeRolu.Uye;
     }
 }

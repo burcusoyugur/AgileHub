@@ -1,69 +1,59 @@
-using AgileHub.Data;
 using AgileHub.Models;
+using AgileHub.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AgileHub.Controllers
 {
+    // İnce controller: yetki ve iş kuralları ProjeServisi'nde, burada yalnızca HTTP karşılığı var.
     [Authorize]
     public class ProjeController : Controller
     {
-        private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ProjeServisi _projeServisi;
 
-        public ProjeController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+        public ProjeController(UserManager<ApplicationUser> userManager, ProjeServisi projeServisi)
         {
-            _db = db;
             _userManager = userManager;
+            _projeServisi = projeServisi;
         }
 
         private string KullaniciId => _userManager.GetUserId(User)!;
 
-        // Kullanıcının üyesi olduğu projeler
-        private IQueryable<Proje> UyesiOldugumProjeler()
+        private IActionResult HataSonucu(IslemDurumu durum)
         {
-            var kullaniciId = KullaniciId;
-            return _db.Projeler.Where(p => p.ProjeUyeleri.Any(u => u.KullaniciId == kullaniciId));
+            return durum switch
+            {
+                IslemDurumu.Bulunamadi => NotFound(),
+                IslemDurumu.Yetkisiz => Forbid(),
+                _ => BadRequest()
+            };
         }
 
         // GET: /Proje
         public async Task<IActionResult> Index()
         {
-            var projeler = await UyesiOldugumProjeler()
-                .Include(p => p.OlusturanKullanici)
-                .Include(p => p.ProjeUyeleri)
-                .OrderByDescending(p => p.OlusturmaTarihi)
-                .AsNoTracking()
-                .ToListAsync();
-
+            var projeler = await _projeServisi.ListeleAsync(KullaniciId);
             return View(projeler);
         }
 
         // GET: /Proje/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            var proje = await _db.Projeler
-                .Include(p => p.OlusturanKullanici)
-                .Include(p => p.ProjeUyeleri).ThenInclude(u => u.Kullanici)
-                .Include(p => p.Sprintler)
-                .Include(p => p.Gorevler)
-                .AsSplitQuery()
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var sonuc = await _projeServisi.DetayGetirAsync(id, KullaniciId);
 
-            if (proje is null)
+            if (!sonuc.BasariliMi)
             {
-                return NotFound();
+                return HataSonucu(sonuc.Durum);
             }
 
-            if (!proje.ProjeUyeleri.Any(u => u.KullaniciId == KullaniciId))
-            {
-                return Forbid();
-            }
+            var proje = sonuc.Deger!;
+            var benimUyeligim = proje.ProjeUyeleri.First(u => u.KullaniciId == KullaniciId);
 
+            ViewBag.KullaniciId = KullaniciId;
             ViewBag.OlusturanBenMiyim = proje.OlusturanKullaniciId == KullaniciId;
+            ViewBag.YoneticiMiyim = benimUyeligim.Rol == ProjeRolu.Yonetici;
             return View(proje);
         }
 
@@ -83,48 +73,27 @@ namespace AgileHub.Controllers
                 return View(model);
             }
 
-            var proje = new Proje
-            {
-                Ad = model.Ad.Trim(),
-                Aciklama = model.Aciklama,
-                OlusturmaTarihi = DateTime.Now,
-                OlusturanKullaniciId = KullaniciId
-            };
-
-            // Projeyi oluşturan kişi aynı zamanda projenin ilk üyesidir.
-            proje.ProjeUyeleri.Add(new ProjeUyesi
-            {
-                KullaniciId = KullaniciId,
-                KatilmaTarihi = DateTime.Now
-            });
-
-            _db.Projeler.Add(proje);
-            await _db.SaveChangesAsync();
+            var sonuc = await _projeServisi.OlusturAsync(model.Ad, model.Aciklama, KullaniciId);
 
             TempData["Mesaj"] = "Proje oluşturuldu.";
-            return RedirectToAction(nameof(Details), new { id = proje.Id });
+            return RedirectToAction(nameof(Details), new { id = sonuc.Deger!.Id });
         }
 
         // GET: /Proje/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            var proje = await _db.Projeler.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+            var sonuc = await _projeServisi.DuzenlemeIcinGetirAsync(id, KullaniciId);
 
-            if (proje is null)
+            if (!sonuc.BasariliMi)
             {
-                return NotFound();
-            }
-
-            if (proje.OlusturanKullaniciId != KullaniciId)
-            {
-                return Forbid();
+                return HataSonucu(sonuc.Durum);
             }
 
             return View(new ProjeFormViewModel
             {
-                Id = proje.Id,
-                Ad = proje.Ad,
-                Aciklama = proje.Aciklama
+                Id = sonuc.Deger!.Id,
+                Ad = sonuc.Deger.Ad,
+                Aciklama = sonuc.Deger.Aciklama
             });
         }
 
@@ -138,16 +107,12 @@ namespace AgileHub.Controllers
                 return BadRequest();
             }
 
-            var proje = await _db.Projeler.FirstOrDefaultAsync(p => p.Id == id);
+            // Form geçersizken de önce yetki bakılır: yetkisiz kullanıcı 403 alır.
+            var yetki = await _projeServisi.DuzenlemeIcinGetirAsync(id, KullaniciId);
 
-            if (proje is null)
+            if (!yetki.BasariliMi)
             {
-                return NotFound();
-            }
-
-            if (proje.OlusturanKullaniciId != KullaniciId)
-            {
-                return Forbid();
+                return HataSonucu(yetki.Durum);
             }
 
             if (!ModelState.IsValid)
@@ -155,37 +120,28 @@ namespace AgileHub.Controllers
                 return View(model);
             }
 
-            proje.Ad = model.Ad.Trim();
-            proje.Aciklama = model.Aciklama;
-            await _db.SaveChangesAsync();
+            var sonuc = await _projeServisi.GuncelleAsync(id, model.Ad, model.Aciklama, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                return HataSonucu(sonuc.Durum);
+            }
 
             TempData["Mesaj"] = "Proje güncellendi.";
-            return RedirectToAction(nameof(Details), new { id = proje.Id });
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // GET: /Proje/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
-            var proje = await _db.Projeler
-                .Include(p => p.OlusturanKullanici)
-                .Include(p => p.Sprintler)
-                .Include(p => p.Gorevler)
-                .Include(p => p.ProjeUyeleri)
-                .AsSplitQuery()
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var sonuc = await _projeServisi.SilmeIcinGetirAsync(id, KullaniciId);
 
-            if (proje is null)
+            if (!sonuc.BasariliMi)
             {
-                return NotFound();
+                return HataSonucu(sonuc.Durum);
             }
 
-            if (proje.OlusturanKullaniciId != KullaniciId)
-            {
-                return Forbid();
-            }
-
-            return View(proje);
+            return View(sonuc.Deger);
         }
 
         // POST: /Proje/Delete/5
@@ -193,29 +149,12 @@ namespace AgileHub.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var proje = await _db.Projeler
-                .Include(p => p.Sprintler)
-                .Include(p => p.Gorevler)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var sonuc = await _projeServisi.SilAsync(id, KullaniciId);
 
-            if (proje is null)
+            if (!sonuc.BasariliMi)
             {
-                return NotFound();
+                return HataSonucu(sonuc.Durum);
             }
-
-            if (proje.OlusturanKullaniciId != KullaniciId)
-            {
-                return Forbid();
-            }
-
-            // Gorev -> Sprint ilişkisi NoAction olduğu için görevleri ve sprintleri
-            // açıkça siliyoruz; EF önce görevleri, sonra sprintleri siler.
-            // Yorumlar, görev etiketleri ve proje üyeleri veritabanında cascade ile silinir.
-            _db.Gorevler.RemoveRange(proje.Gorevler);
-            _db.Sprintler.RemoveRange(proje.Sprintler);
-            _db.Projeler.Remove(proje);
-            await _db.SaveChangesAsync();
 
             TempData["Mesaj"] = "Proje silindi.";
             return RedirectToAction(nameof(Index));

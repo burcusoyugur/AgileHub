@@ -229,6 +229,9 @@ namespace AgileHub.Migrations
                     b.Property<int>("ProjeId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Rol")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("KullaniciId");

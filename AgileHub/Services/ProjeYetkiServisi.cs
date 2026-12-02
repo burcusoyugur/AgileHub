@@ -25,6 +25,22 @@ namespace AgileHub.Services
             return _db.ProjeUyeleri.AnyAsync(u => u.ProjeId == projeId && u.KullaniciId == kullaniciId);
         }
 
+        // Kullanıcının projedeki rolü; üye değilse null.
+        public async Task<ProjeRolu?> RolGetirAsync(int projeId, string kullaniciId)
+        {
+            return await _db.ProjeUyeleri
+                .Where(u => u.ProjeId == projeId && u.KullaniciId == kullaniciId)
+                .Select(u => (ProjeRolu?)u.Rol)
+                .FirstOrDefaultAsync();
+        }
+
+        // Proje ayarları ve üye yönetimi yalnızca proje yöneticilerinindir.
+        public Task<bool> YonetebilirMiAsync(int projeId, string kullaniciId)
+        {
+            return _db.ProjeUyeleri.AnyAsync(u =>
+                u.ProjeId == projeId && u.KullaniciId == kullaniciId && u.Rol == ProjeRolu.Yonetici);
+        }
+
         public Task<bool> OlusturanMiAsync(int projeId, string kullaniciId)
         {
             return _db.Projeler.AnyAsync(p => p.Id == projeId && p.OlusturanKullaniciId == kullaniciId);
