@@ -76,6 +76,7 @@ namespace AgileHub.Services
                 .Include(g => g.Sprint)
                 .Include(g => g.AtananKullanici)
                 .Include(g => g.Yorumlar)
+                .Include(g => g.GorevEtiketler).ThenInclude(ge => ge.Etiket)
                 .AsSplitQuery()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(g => g.Id == gorevId);
