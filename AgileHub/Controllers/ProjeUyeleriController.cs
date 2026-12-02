@@ -1,22 +1,23 @@
-using AgileHub.Data;
 using AgileHub.Models;
+using AgileHub.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AgileHub.Controllers
 {
+    // İnce controller: yetki ve iş kuralları ProjeServisi'nde.
+    // Yetkisiz 403, olmayan kayıt 404, kural ihlali TempData["Hata"] ile proje detayına döner.
     [Authorize]
     public class ProjeUyeleriController : Controller
     {
-        private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ProjeServisi _projeServisi;
 
-        public ProjeUyeleriController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+        public ProjeUyeleriController(UserManager<ApplicationUser> userManager, ProjeServisi projeServisi)
         {
-            _db = db;
             _userManager = userManager;
+            _projeServisi = projeServisi;
         }
 
         private string KullaniciId => _userManager.GetUserId(User)!;
@@ -26,65 +27,34 @@ namespace AgileHub.Controllers
             return RedirectToAction("Details", "Proje", new { id = projeId }, "uyeler");
         }
 
+        // Başarısız sonucu çevirir: Gecersiz → hata mesajıyla proje detayı.
+        private IActionResult HataSonucu(int projeId, IslemDurumu durum, string? hata)
+        {
+            switch (durum)
+            {
+                case IslemDurumu.Bulunamadi:
+                    return NotFound();
+                case IslemDurumu.Yetkisiz:
+                    return Forbid();
+                default:
+                    TempData["Hata"] = hata;
+                    return ProjeDetayinaDon(projeId);
+            }
+        }
+
         // POST: /ProjeUyeleri/Ekle
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Ekle(int projeId, string? email)
         {
-            var proje = await _db.Projeler.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projeId);
+            var sonuc = await _projeServisi.UyeEkleAsync(projeId, email, KullaniciId);
 
-            if (proje is null)
+            if (!sonuc.BasariliMi)
             {
-                return NotFound();
+                return HataSonucu(projeId, sonuc.Durum, sonuc.Hata);
             }
 
-            if (proje.OlusturanKullaniciId != KullaniciId)
-            {
-                return Forbid();
-            }
-
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                TempData["Hata"] = "E-posta adresi zorunludur.";
-                return ProjeDetayinaDon(projeId);
-            }
-
-            var kullanici = await _userManager.FindByEmailAsync(email.Trim());
-
-            if (kullanici is null)
-            {
-                TempData["Hata"] = "Bu e-posta adresiyle kayıtlı kullanıcı bulunamadı.";
-                return ProjeDetayinaDon(projeId);
-            }
-
-            var zatenUye = await _db.ProjeUyeleri
-                .AnyAsync(u => u.ProjeId == projeId && u.KullaniciId == kullanici.Id);
-
-            if (zatenUye)
-            {
-                TempData["Hata"] = "Bu kullanıcı zaten projenin üyesi.";
-                return ProjeDetayinaDon(projeId);
-            }
-
-            _db.ProjeUyeleri.Add(new ProjeUyesi
-            {
-                ProjeId = projeId,
-                KullaniciId = kullanici.Id,
-                KatilmaTarihi = DateTime.Now
-            });
-
-            try
-            {
-                await _db.SaveChangesAsync();
-            }
-            catch (DbUpdateException)
-            {
-                // Aynı anda iki istek gelirse benzersiz indeks ikincisini reddeder.
-                TempData["Hata"] = "Bu kullanıcı zaten projenin üyesi.";
-                return ProjeDetayinaDon(projeId);
-            }
-
-            TempData["Mesaj"] = $"{kullanici.Ad} {kullanici.Soyad} projeye eklendi.";
+            TempData["Mesaj"] = $"{sonuc.Deger!.Ad} {sonuc.Deger.Soyad} projeye eklendi.";
             return ProjeDetayinaDon(projeId);
         }
 
@@ -93,38 +63,50 @@ namespace AgileHub.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cikar(int projeId, int uyeId)
         {
-            var proje = await _db.Projeler.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projeId);
+            var sonuc = await _projeServisi.UyeCikarAsync(projeId, uyeId, KullaniciId);
 
-            if (proje is null)
+            if (!sonuc.BasariliMi)
             {
-                return NotFound();
+                return HataSonucu(projeId, sonuc.Durum, sonuc.Hata);
             }
 
-            if (proje.OlusturanKullaniciId != KullaniciId)
-            {
-                return Forbid();
-            }
-
-            var uye = await _db.ProjeUyeleri
-                .Include(u => u.Kullanici)
-                .FirstOrDefaultAsync(u => u.Id == uyeId && u.ProjeId == projeId);
-
-            if (uye is null)
-            {
-                return NotFound();
-            }
-
-            if (uye.KullaniciId == proje.OlusturanKullaniciId)
-            {
-                TempData["Hata"] = "Projeyi oluşturan kişi projeden çıkarılamaz.";
-                return ProjeDetayinaDon(projeId);
-            }
-
-            _db.ProjeUyeleri.Remove(uye);
-            await _db.SaveChangesAsync();
-
-            TempData["Mesaj"] = $"{uye.Kullanici?.Ad} {uye.Kullanici?.Soyad} projeden çıkarıldı.";
+            TempData["Mesaj"] = $"{sonuc.Deger!.Kullanici?.Ad} {sonuc.Deger.Kullanici?.Soyad} projeden çıkarıldı.";
             return ProjeDetayinaDon(projeId);
+        }
+
+        // POST: /ProjeUyeleri/RolDegistir
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RolDegistir(int projeId, int uyeId, ProjeRolu rol)
+        {
+            var sonuc = await _projeServisi.UyeRoluDegistirAsync(projeId, uyeId, rol, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                return HataSonucu(projeId, sonuc.Durum, sonuc.Hata);
+            }
+
+            var ad = $"{sonuc.Deger!.Kullanici?.Ad} {sonuc.Deger.Kullanici?.Soyad}";
+            TempData["Mesaj"] = rol == ProjeRolu.Yonetici
+                ? $"{ad} proje yöneticisi yapıldı."
+                : $"{ad} üye yapıldı.";
+            return ProjeDetayinaDon(projeId);
+        }
+
+        // POST: /ProjeUyeleri/Ayril
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Ayril(int projeId)
+        {
+            var sonuc = await _projeServisi.ProjedenAyrilAsync(projeId, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                return HataSonucu(projeId, sonuc.Durum, sonuc.Hata);
+            }
+
+            TempData["Mesaj"] = "Projeden ayrıldın.";
+            return RedirectToAction("Index", "Proje");
         }
     }
 }
