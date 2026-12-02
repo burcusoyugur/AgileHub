@@ -1,0 +1,16 @@
+@model EtiketFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" maxlength="50" placeholder="Örn. Hata, Özellik, Tasarım" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Renk" class="form-label"></label>
+    <input asp-for="Renk" type="color" class="form-control form-control-color" title="Etiketin rengini seç" />
+    <div class="form-text">Rozetteki yazı rengi, okunabilir olsun diye zemin rengine göre seçilir.</div>
+    <span asp-validation-for="Renk" class="text-danger"></span>
+</div>

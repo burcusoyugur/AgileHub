@@ -16,15 +16,18 @@ namespace AgileHub.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly GorevServisi _gorevServisi;
+        private readonly EtiketServisi _etiketServisi;
 
         public GorevController(
             ApplicationDbContext db,
             UserManager<ApplicationUser> userManager,
-            GorevServisi gorevServisi)
+            GorevServisi gorevServisi,
+            EtiketServisi etiketServisi)
         {
             _db = db;
             _userManager = userManager;
             _gorevServisi = gorevServisi;
+            _etiketServisi = etiketServisi;
         }
 
         private string KullaniciId => _userManager.GetUserId(User)!;
@@ -85,7 +88,7 @@ namespace AgileHub.Controllers
             return View(model);
         }
 
-        // Formdaki "Atanan kişi" listesini doldurur; proje yoksa ya da kullanıcı üye değilse hata sonucu döner.
+        // Formdaki "Atanan kişi" ve etiket listelerini doldurur; proje yoksa ya da kullanıcı üye değilse hata sonucu döner.
         private async Task<IActionResult?> KisileriDoldurAsync(GorevFormViewModel model)
         {
             var kisiler = await _gorevServisi.AtanabilecekKisileriGetirAsync(model.ProjeId, KullaniciId);
@@ -96,7 +99,20 @@ namespace AgileHub.Controllers
             }
 
             model.AtanabilecekKisiler = KisiSecenekleri(kisiler.Deger!, model.AtananKullaniciId);
+            model.TumEtiketler = await _etiketServisi.ListeleAsync();
             return null;
+        }
+
+        // Görev kaydedildikten sonra formda işaretlenen etiketleri görevle eşitler.
+        // Görev zaten kaydedildiği için hata olursa yalnızca uyarı gösterilir.
+        private async Task EtiketleriKaydetAsync(int gorevId, List<int> etiketIdleri)
+        {
+            var sonuc = await _etiketServisi.GorevEtiketleriniAyarlaAsync(gorevId, etiketIdleri, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                TempData["Hata"] = sonuc.Hata ?? "Görevin etiketleri kaydedilemedi.";
+            }
         }
 
         // GET: /Gorev/Create?projeId=5
@@ -137,6 +153,8 @@ namespace AgileHub.Controllers
                 return HataSonucu(sonuc.Durum);
             }
 
+            await EtiketleriKaydetAsync(sonuc.Deger!.Id, model.SeciliEtiketIdleri);
+
             TempData["Mesaj"] = "Görev backlog'a eklendi.";
             return RedirectToAction(nameof(Index), new { projeId = model.ProjeId });
         }
@@ -161,7 +179,8 @@ namespace AgileHub.Controllers
                 Oncelik = gorev.Oncelik,
                 Durum = gorev.Durum,
                 StoryPoint = gorev.StoryPoint,
-                AtananKullaniciId = gorev.AtananKullaniciId
+                AtananKullaniciId = gorev.AtananKullaniciId,
+                SeciliEtiketIdleri = gorev.GorevEtiketler.Select(ge => ge.EtiketId).ToList()
             };
 
             if (await KisileriDoldurAsync(model) is IActionResult hata)
@@ -221,6 +240,8 @@ namespace AgileHub.Controllers
             {
                 return HataSonucu(sonuc.Durum);
             }
+
+            await EtiketleriKaydetAsync(id, model.SeciliEtiketIdleri);
 
             TempData["Mesaj"] = "Görev güncellendi.";
             return RedirectToAction(nameof(Details), new { id });

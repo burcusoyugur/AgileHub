@@ -41,5 +41,12 @@ namespace AgileHub.Models
         // Görev, projeden çıkarılmış birine atanmışsa düzenleme formunda uyarı için adı; formdan geri gelmez.
         [ValidateNever]
         public string? UyeOlmayanAtananAdi { get; set; }
+
+        // İşaretlenen etiketlerin id'leri; hiçbiri işaretlenmezse boş gelir ve görevin etiketleri kaldırılır.
+        public List<int> SeciliEtiketIdleri { get; set; } = [];
+
+        // Formdaki etiket onay kutuları için bütün etiketler; formdan geri gelmez.
+        [ValidateNever]
+        public List<Etiket> TumEtiketler { get; set; } = [];
     }
 }

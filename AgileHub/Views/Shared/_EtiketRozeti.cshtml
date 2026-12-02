@@ -1,0 +1,19 @@
+@model Etiket
+@{
+    // Renk veritabanından gelir; style'a yazılmadan önce #RRGGBB biçimi denetlenir.
+    var renk = AgileHub.Services.EtiketServisi.GecerliRenkMi(Model.Renk) ? Model.Renk : null;
+
+    // Açık zeminde koyu, koyu zeminde açık yazı: rozet her renkte okunabilsin.
+    static double Parlaklik(string hex)
+    {
+        var r = Convert.ToInt32(hex.Substring(1, 2), 16);
+        var g = Convert.ToInt32(hex.Substring(3, 2), 16);
+        var b = Convert.ToInt32(hex.Substring(5, 2), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    var stil = renk is null
+        ? "background-color: var(--ah-kart-acik); color: var(--ah-soluk);"
+        : $"background-color: {renk}; color: {(Parlaklik(renk) > 0.6 ? "var(--ah-zemin)" : "var(--bs-white)")};";
+}
+<span class="badge text-break" style="@stil" title="Etiket">@Model.Ad</span>
