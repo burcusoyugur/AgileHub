@@ -1,0 +1,46 @@
+@model PanelOzeti
+@{
+    ViewData["Title"] = "Yönetim paneli";
+    var kartlar = new (int Sayi, string Ad)[]
+    {
+        (Model.KullaniciSayisi, "Kullanıcı"),
+        (Model.KilitliKullaniciSayisi, "Kilitli kullanıcı"),
+        (Model.ProjeSayisi, "Proje"),
+        (Model.GorevSayisi, "Görev")
+    };
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+    <p class="text-muted small mb-0">Yalnızca site yöneticileri görür.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var (sayi, ad) in kartlar)
+    {
+        <div class="col-6 col-md-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="h3 mb-0">@sayi</div>
+                    <div class="text-muted small">@ad</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h5 mb-3">Yönetim</h2>
+<div class="list-group">
+    <a class="list-group-item list-group-item-action py-3" asp-action="Kullanicilar">
+        <div class="fw-semibold">Kullanıcılar</div>
+        <div class="text-muted small">Kullanıcıları ara, rollerini değiştir, hesapları kilitle veya kilidini aç.</div>
+    </a>
+    <a class="list-group-item list-group-item-action py-3" href="/Etiket">
+        <div class="fw-semibold">Etiketler</div>
+        <div class="text-muted small">Görevlerde kullanılan etiketleri ekle, düzenle veya sil.</div>
+    </a>
+    <div class="list-group-item py-3 text-muted" aria-disabled="true">
+        <div class="fw-semibold">Projeler <span class="badge text-bg-secondary ms-1">7. hafta</span></div>
+        <div class="small">Bütün projeleri görme ve yönetme yakında eklenecek.</div>
+    </div>
+</div>

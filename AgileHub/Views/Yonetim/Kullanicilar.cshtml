@@ -1,0 +1,78 @@
+@using AgileHub.Data
+@model KullaniciListesiViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<nav class="small mb-3" aria-label="Gezinme">
+    <a asp-action="Index">&larr; Yönetim paneli</a>
+</nav>
+
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<form asp-action="Kullanicilar" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-5">
+        <label for="arama" class="form-label small mb-1">Ara</label>
+        <input id="arama" name="arama" value="@Model.Arama" class="form-control form-control-sm" placeholder="Ad, soyad veya e-posta" />
+    </div>
+    <div class="col-7 col-md-3">
+        <label for="rol" class="form-label small mb-1">Rol</label>
+        <select id="rol" name="rol" class="form-select form-select-sm">
+            <option value="">Tümü</option>
+            <option value="@Roller.Yonetici" selected="@(Model.Rol == Roller.Yonetici)">Yönetici</option>
+            <option value="@Roller.Kullanici" selected="@(Model.Rol == Roller.Kullanici)">Kullanıcı</option>
+        </select>
+    </div>
+    <div class="col-5 col-md-auto d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
+        @if (Model.FiltreVarMi)
+        {
+            <a class="btn btn-sm btn-link" asp-action="Kullanicilar">Temizle</a>
+        }
+    </div>
+</form>
+
+@if (Model.Kullanicilar.Count == 0)
+{
+    <div class="alert alert-info">
+        @(Model.FiltreVarMi ? "Seçilen filtrelere uyan kullanıcı yok." : "Henüz kullanıcı yok.")
+    </div>
+}
+else
+{
+    <div class="text-muted small mb-2">@Model.Kullanicilar.Count kullanıcı</div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Ad soyad</th>
+                    <th>E-posta</th>
+                    <th>Rol</th>
+                    <th class="text-center">Proje</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model.Kullanicilar)
+                {
+                    <tr>
+                        <td class="text-nowrap">
+                            <a asp-action="Kullanici" asp-route-id="@k.Id">@k.AdSoyad</a>
+                            @if (k.KilitliMi)
+                            {
+                                <span class="badge rounded-pill text-bg-danger ms-1">Kilitli</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@k.Email</td>
+                        <td><partial name="_RolRozeti" model="k.Rol" /></td>
+                        <td class="text-center">@k.ProjeSayisi</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="Kullanici" asp-route-id="@k.Id">Yönet</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
