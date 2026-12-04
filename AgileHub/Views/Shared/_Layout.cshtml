@@ -30,6 +30,12 @@
                                 <a class="nav-link" asp-area="" asp-controller="Proje" asp-action="Index">Projelerim</a>
                             </li>
                         }
+                        @if (User.IsInRole(AgileHub.Data.Roller.Yonetici))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Yonetim" asp-action="Index">Yönetim</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
