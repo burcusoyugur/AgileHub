@@ -95,9 +95,17 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var hata = sonuc.IsLockedOut
-            ? "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin."
-            : "E-posta veya şifre hatalı.";
+        var hata = "E-posta veya şifre hatalı.";
+
+        if (sonuc.IsLockedOut)
+        {
+            // Süresiz kilit yönetici panelinden konur; süreli kilit hatalı denemelerden gelir.
+            var kullanici = await _userManager.FindByEmailAsync(model.Email);
+            hata = kullanici is not null && AgileHub.Services.KullaniciYonetimServisi.YoneticiTarafindanKilitliMi(kullanici)
+                ? "Hesabın yönetici tarafından kilitlendi."
+                : "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.";
+        }
+
         ModelState.AddModelError(string.Empty, hata);
 
         return View(model);

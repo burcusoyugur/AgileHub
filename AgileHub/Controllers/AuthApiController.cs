@@ -54,6 +54,14 @@ namespace AgileHub.Controllers
             var sonuc = await _signInManager.CheckPasswordSignInAsync(
                 kullanici, istek.Password, lockoutOnFailure: true);
 
+            if (sonuc.IsLockedOut && KullaniciYonetimServisi.YoneticiTarafindanKilitliMi(kullanici))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status401Unauthorized,
+                    title: "Hesap kilitli",
+                    detail: "Hesabın yönetici tarafından kilitlendi.");
+            }
+
             if (sonuc.IsLockedOut)
             {
                 return Problem(
