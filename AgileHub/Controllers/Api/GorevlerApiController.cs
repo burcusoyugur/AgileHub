@@ -18,11 +18,15 @@ namespace AgileHub.Controllers.Api
             _sprintAtamaServisi = sprintAtamaServisi;
         }
 
-        /// <summary>Projenin görevlerini listeler (önce en yüksek öncelik, aynı öncelikte en yeni).</summary>
+        /// <summary>Projenin görevlerini listeler (önce en yüksek öncelik, aynı öncelikte en yeni).
+        /// Filtrelerin hepsi isteğe bağlıdır ve birlikte (VE) uygulanır; parametresiz çağrı projenin bütün görevlerini döndürür.</summary>
         /// <param name="projeId">Proje kimliği.</param>
+        /// <param name="arama">Başlıkta veya açıklamada geçen metin (baştaki/sondaki boşluklar yok sayılır).</param>
+        /// <param name="durum">Durum filtresi: Yapilacak, Yapiliyor, Test, Bitti.</param>
+        /// <param name="oncelik">Öncelik filtresi: Dusuk, Orta, Yuksek, Kritik.</param>
+        /// <param name="etiketId">Yalnızca bu etiketi taşıyan görevler.</param>
+        /// <param name="atananKullaniciId">Atanan kişi filtresi.</param>
         /// <param name="sadeceBacklog">true ise yalnızca sprinte atanmamış görevler gelir.</param>
-        /// <param name="durum">İsteğe bağlı durum filtresi (Yapilacak, Yapiliyor, Test, Bitti).</param>
-        /// <param name="atananKullaniciId">İsteğe bağlı atanan kişi filtresi.</param>
         [HttpGet("projeler/{projeId:int}/gorevler")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -31,12 +35,27 @@ namespace AgileHub.Controllers.Api
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<List<GorevDto>>> ProjeGorevleri(
             int projeId,
-            [FromQuery] bool sadeceBacklog = false,
-            [FromQuery] GorevDurumu? durum = null,
-            [FromQuery] string? atananKullaniciId = null)
+            [FromQuery] string? arama = null,
+            [FromQuery] string? durum = null,
+            [FromQuery] string? oncelik = null,
+            [FromQuery] int? etiketId = null,
+            [FromQuery] string? atananKullaniciId = null,
+            [FromQuery] bool sadeceBacklog = false)
         {
-            var sonuc = await _gorevServisi.ProjeGorevleriniGetirAsync(
-                projeId, KullaniciId, sadeceBacklog, durum, atananKullaniciId);
+            // Enum'lar metin olarak alınır ki geçersiz değerde Türkçe mesaj dönebilelim
+            // (otomatik model doğrulaması İngilizce mesaj veriyordu).
+            if (!EnumCozumle<GorevDurumu>(durum, out var durumDegeri))
+            {
+                return HataSonucu(IslemDurumu.Gecersiz, "Geçersiz durum. Geçerli değerler: Yapilacak, Yapiliyor, Test, Bitti.");
+            }
+
+            if (!EnumCozumle<GorevOnceligi>(oncelik, out var oncelikDegeri))
+            {
+                return HataSonucu(IslemDurumu.Gecersiz, "Geçersiz öncelik. Geçerli değerler: Dusuk, Orta, Yuksek, Kritik.");
+            }
+
+            var filtre = new GorevFiltresi(arama, durumDegeri, oncelikDegeri, etiketId, atananKullaniciId, sadeceBacklog);
+            var sonuc = await _gorevServisi.ProjeGorevleriniGetirAsync(projeId, KullaniciId, filtre);
 
             if (!sonuc.BasariliMi)
             {
@@ -44,6 +63,25 @@ namespace AgileHub.Controllers.Api
             }
 
             return sonuc.Deger!.Select(g => g.ToDto()).ToList();
+
+            // Boş değer filtre yok demektir; ad (büyük/küçük harf farketmez) veya tanımlı sayı kabul edilir.
+            static bool EnumCozumle<T>(string? metin, out T? deger) where T : struct, Enum
+            {
+                deger = null;
+
+                if (string.IsNullOrWhiteSpace(metin))
+                {
+                    return true;
+                }
+
+                if (Enum.TryParse<T>(metin.Trim(), ignoreCase: true, out var sonucDeger) && Enum.IsDefined(sonucDeger))
+                {
+                    deger = sonucDeger;
+                    return true;
+                }
+
+                return false;
+            }
         }
 
         /// <summary>Görevi getirir. Yalnızca projenin üyeleri görebilir.</summary>
