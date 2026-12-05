@@ -145,6 +145,7 @@ else
                     {
                         <span>· @(gorev.Sprint?.Ad ?? "Backlog")</span>
                     }
+                    <partial name="_EtiketRozetleri" model="gorev.GorevEtiketler.Select(ge => ge.Etiket)" />
                 </div>
             </a>
         }
