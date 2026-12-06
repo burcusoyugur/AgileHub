@@ -1,0 +1,116 @@
+@using AgileHub.Data
+@model KullaniciDetayi
+@{
+    var k = Model.Kullanici;
+    var kendisiMi = ViewBag.KendisiMi is true;
+    ViewData["Title"] = k.AdSoyad;
+}
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<nav class="small mb-3" aria-label="Gezinme">
+    <a asp-action="Kullanicilar">&larr; Kullanıcılar</a>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    <h1 class="h3 mb-0 text-break">@k.AdSoyad</h1>
+    <partial name="_RolRozeti" model="k.Rol" />
+    @if (k.KilitliMi)
+    {
+        <span class="badge rounded-pill text-bg-danger">@(k.YoneticiKilidiMi ? "Kilitli" : "Geçici kilitli")</span>
+    }
+</div>
+<p class="text-muted text-break mb-4">@k.Email</p>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <section class="card h-100" aria-labelledby="projeler-baslik">
+            <div class="card-body">
+                <h2 id="projeler-baslik" class="h5 mb-3">Projeleri (@Model.Projeler.Count)</h2>
+                @if (Model.Projeler.Count == 0)
+                {
+                    <p class="text-muted mb-0">Hiçbir projenin üyesi değil.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var p in Model.Projeler)
+                        {
+                            <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <span class="text-break">@p.Ad</span>
+                                <span class="badge rounded-pill @(p.OlusturanMi || p.Rol == ProjeRolu.Yonetici ? "text-bg-primary" : "text-bg-secondary")">
+                                    @(p.OlusturanMi ? "Sahip" : p.Rol == ProjeRolu.Yonetici ? "Proje yöneticisi" : "Üye")
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <section class="card mb-3" aria-labelledby="rol-baslik">
+            <div class="card-body">
+                <h2 id="rol-baslik" class="h5 mb-3">Site rolü</h2>
+                @if (kendisiMi)
+                {
+                    <p class="text-muted small mb-0">Kendi yönetici rolünü kaldıramazsın. Bunu başka bir yönetici yapabilir.</p>
+                }
+                else
+                {
+                    <form asp-action="RolDegistir" method="post" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="id" value="@k.Id" />
+                        <label for="rol" class="visually-hidden">Rol</label>
+                        <select id="rol" name="rol" class="form-select form-select-sm w-auto">
+                            <option value="@Roller.Kullanici" selected="@(k.Rol != Roller.Yonetici)">Kullanıcı</option>
+                            <option value="@Roller.Yonetici" selected="@(k.Rol == Roller.Yonetici)">Yönetici</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Rolü kaydet</button>
+                    </form>
+                    <p class="text-muted small mt-2 mb-0">Yöneticiler yönetim panelini ve etiket yönetimini görür.</p>
+                }
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="hesap-baslik">
+            <div class="card-body">
+                <h2 id="hesap-baslik" class="h5 mb-3">Hesap</h2>
+                @if (kendisiMi)
+                {
+                    <p class="text-muted small mb-0">Kendi hesabını kilitleyemezsin.</p>
+                }
+                else if (k.KilitliMi)
+                {
+                    <p class="small mb-2">
+                        @(k.YoneticiKilidiMi
+                            ? "Hesap kilitli; kullanıcı web'den ve mobilden giriş yapamaz."
+                            : "Hesap çok fazla hatalı giriş denemesi yüzünden geçici olarak kilitli.")
+                    </p>
+                    <form asp-action="KilidiAc" method="post"
+                          onsubmit="return confirm('Bu hesabın kilidi açılsın mı?');">
+                        <input type="hidden" name="id" value="@k.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-success">Kilidi aç</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small mb-2">Kilitlenen kullanıcı web'den ve mobilden giriş yapamaz; açık oturumu en geç 30 dakika içinde kapanır.</p>
+                    <form asp-action="Kilitle" method="post"
+                          onsubmit="return confirm('Bu hesap kilitlensin mi? Kullanıcı giriş yapamayacak.');">
+                        <input type="hidden" name="id" value="@k.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Hesabı kilitle</button>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+</div>
