@@ -84,4 +84,7 @@ namespace AgileHub.Models
 
     // Proje üyesi: KullaniciDto alanları + projedeki rol ("Uye" / "Yonetici").
     public record ProjeUyeDto(string Id, string Email, string Ad, string Soyad, ProjeRolu Rol);
+
+    // Yorum ekleme gövdesi: { "metin": "..." }. Boşluk ve uzunluk kuralları YorumServisi'nde.
+    public record YorumIstegi(string? Metin);
 }
