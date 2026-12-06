@@ -131,7 +131,7 @@ Uç açıklamaları controller'lardaki `/// <summary>` yorumlarından gelir (`Ag
 | `GET /api/projeler/{projeId}/sprintler` | `200` sprintler | `401`, `403`, `404` |
 | `GET /api/sprintler/{id}` | `200` sprint ve story point toplamları | `401`, `403`, `404` |
 | `GET /api/sprintler/{id}/gorevler` | `200` sprintin görevleri | `401`, `403`, `404` |
-| `GET /api/projeler/{projeId}/gorevler` | `200` projenin görevleri | `400` geçersiz filtre, `401`, `403`, `404` |
+| `GET /api/projeler/{projeId}/gorevler?arama=&durum=&oncelik=&etiketId=&atananKullaniciId=&sadeceBacklog=` | `200` projenin görevleri (filtreler isteğe bağlı, birlikte uygulanır) | `400` geçersiz durum/öncelik, `401`, `403`, `404` |
 | `GET /api/gorevler/{id}` | `200` görev | `401`, `403`, `404` |
 | `POST /api/projeler/{projeId}/gorevler` | `201` + `Location` başlığı | `400`, `401`, `403`, `404` |
 | `PUT /api/gorevler/{id}` | `200` güncel görev | `400`, `401`, `403`, `404` |

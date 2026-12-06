@@ -150,6 +150,18 @@ Authorization: Bearer {{testToken}}
 GET {{baseUrl}}/api/gorevler/{{yokId}}
 Authorization: Bearer {{adminToken}}
 
+### 4.4 Başlıkta veya açıklamada "ekran" geçen görevler → 200
+GET {{baseUrl}}/api/projeler/{{projeId}}/gorevler?arama=ekran
+Authorization: Bearer {{adminToken}}
+
+### 4.5 Öncelik ve etiket birlikte (etiketId=1: seed'deki "Hata") → 200
+GET {{baseUrl}}/api/projeler/{{projeId}}/gorevler?oncelik=Yuksek&etiketId=1
+Authorization: Bearer {{adminToken}}
+
+### 4.6 Tanımsız öncelik → 400 Türkçe mesaj
+GET {{baseUrl}}/api/projeler/{{projeId}}/gorevler?oncelik=Uydurma
+Authorization: Bearer {{adminToken}}
+
 
 ###############################################################################
 # 5. Görevler: yazma (Gözde'nin hafta4/api-gorev-yazma dalı birleşince)

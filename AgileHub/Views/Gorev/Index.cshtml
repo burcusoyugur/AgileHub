@@ -21,26 +21,35 @@
     <div class="alert alert-danger">@hata</div>
 }
 
+@{
+    // Sekme değişince seçili filtreler korunur.
+    var filtreRotalari = Model.FiltreRotalari();
+    var tumRotalari = new Dictionary<string, string>(filtreRotalari) { ["tumu"] = "true" };
+}
+
 <ul class="nav nav-pills mb-3">
     <li class="nav-item">
         <a class="nav-link @(Model.SadeceBacklog ? "active" : "")" aria-current="@(Model.SadeceBacklog ? "page" : null)"
-           asp-action="Index" asp-route-projeId="@Model.ProjeId"
-           asp-route-durum="@Model.Durum" asp-route-atanan="@Model.AtananKullaniciId">Backlog</a>
+           asp-action="Index" asp-all-route-data="filtreRotalari">Backlog</a>
     </li>
     <li class="nav-item">
         <a class="nav-link @(Model.SadeceBacklog ? "" : "active")" aria-current="@(Model.SadeceBacklog ? null : "page")"
-           asp-action="Index" asp-route-projeId="@Model.ProjeId" asp-route-tumu="true"
-           asp-route-durum="@Model.Durum" asp-route-atanan="@Model.AtananKullaniciId">Tüm görevler</a>
+           asp-action="Index" asp-all-route-data="tumRotalari">Tüm görevler</a>
     </li>
 </ul>
 
-<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3" role="search">
     <input type="hidden" name="projeId" value="@Model.ProjeId" />
     @if (!Model.SadeceBacklog)
     {
         <input type="hidden" name="tumu" value="true" />
     }
-    <div class="col-6 col-md-3">
+    <div class="col-12 col-lg-4">
+        <label for="arama" class="form-label small mb-1">Ara</label>
+        <input type="search" id="arama" name="arama" value="@Model.Arama" maxlength="100"
+               class="form-control form-control-sm" placeholder="Başlık veya açıklamada ara" />
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
         <label for="durum" class="form-label small mb-1">Durum</label>
         <select id="durum" name="durum" class="form-select form-select-sm">
             <option value="">Tümü</option>
@@ -50,13 +59,33 @@
             }
         </select>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-3 col-lg-2">
+        <label for="oncelik" class="form-label small mb-1">Öncelik</label>
+        <select id="oncelik" name="oncelik" class="form-select form-select-sm">
+            <option value="">Tümü</option>
+            @foreach (var o in Enum.GetValues<GorevOnceligi>().Reverse())
+            {
+                <option value="@o" selected="@(Model.Oncelik == o)">@o.Metin()</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
+        <label for="etiketId" class="form-label small mb-1">Etiket</label>
+        <select id="etiketId" name="etiketId" class="form-select form-select-sm">
+            <option value="">Tümü</option>
+            @foreach (var etiket in Model.Etiketler)
+            {
+                <option value="@etiket.Id" selected="@(Model.EtiketId == etiket.Id)">@etiket.Ad</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
         <label for="atanan" class="form-label small mb-1">Atanan kişi</label>
         <select id="atanan" name="atanan" class="form-select form-select-sm" asp-items="Model.AtanabilecekKisiler">
             <option value="">Herkes</option>
         </select>
     </div>
-    <div class="col-12 col-md-auto d-flex gap-2">
+    <div class="col-12 d-flex gap-2">
         <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
         @if (Model.FiltreVarMi)
         {
@@ -69,7 +98,11 @@
 @if (!Model.Gorevler.Any())
 {
     <div class="alert alert-info">
-        @if (Model.FiltreVarMi)
+        @if (!string.IsNullOrWhiteSpace(Model.Arama))
+        {
+            <text>Aramanla eşleşen görev yok.</text>
+        }
+        else if (Model.FiltreVarMi)
         {
             <text>Seçilen filtrelere uyan görev yok.</text>
         }
@@ -112,6 +145,7 @@ else
                     {
                         <span>· @(gorev.Sprint?.Ad ?? "Backlog")</span>
                     }
+                    <partial name="_EtiketRozetleri" model="gorev.GorevEtiketler.Select(ge => ge.Etiket)" />
                 </div>
             </a>
         }

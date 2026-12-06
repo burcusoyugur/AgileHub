@@ -56,7 +56,15 @@ namespace AgileHub.Controllers
         }
 
         // GET: /Gorev?projeId=5  (tumu=true ile sprinttekiler de listelenir)
-        public async Task<IActionResult> Index(int projeId, bool tumu = false, GorevDurumu? durum = null, string? atanan = null)
+        // Filtreler adres çubuğunda kalır: &arama=&durum=&oncelik=&etiketId=&atanan=
+        public async Task<IActionResult> Index(
+            int projeId,
+            bool tumu = false,
+            string? arama = null,
+            GorevDurumu? durum = null,
+            GorevOnceligi? oncelik = null,
+            int? etiketId = null,
+            string? atanan = null)
         {
             // Proje ve üyelik kontrolü bu çağrıda yapılır; filtre listesi de buradan gelir.
             var kisiler = await _gorevServisi.AtanabilecekKisileriGetirAsync(projeId, KullaniciId);
@@ -66,8 +74,9 @@ namespace AgileHub.Controllers
                 return HataSonucu(kisiler.Durum);
             }
 
-            var sonuc = await _gorevServisi.ProjeGorevleriniGetirAsync(
-                projeId, KullaniciId, sadeceBacklog: !tumu, durum: durum, atananKullaniciId: atanan);
+            arama = arama?.Trim();
+            var filtre = new GorevFiltresi(arama, durum, oncelik, etiketId, atanan, SadeceBacklog: !tumu);
+            var sonuc = await _gorevServisi.ProjeGorevleriniGetirAsync(projeId, KullaniciId, filtre);
 
             if (!sonuc.BasariliMi)
             {
@@ -79,10 +88,14 @@ namespace AgileHub.Controllers
                 ProjeId = projeId,
                 ProjeAdi = await _db.Projeler.Where(p => p.Id == projeId).Select(p => p.Ad).FirstAsync(),
                 SadeceBacklog = !tumu,
+                Arama = arama,
                 Durum = durum,
+                Oncelik = oncelik,
+                EtiketId = etiketId,
                 AtananKullaniciId = atanan,
                 Gorevler = sonuc.Deger!,
-                AtanabilecekKisiler = KisiSecenekleri(kisiler.Deger!, atanan)
+                AtanabilecekKisiler = KisiSecenekleri(kisiler.Deger!, atanan),
+                Etiketler = await _etiketServisi.ListeleAsync()
             };
 
             return View(model);

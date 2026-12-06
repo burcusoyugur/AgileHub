@@ -45,6 +45,7 @@ namespace AgileHub.Services
             var sprint = await _db.Sprintler
                 .Include(s => s.Proje)
                 .Include(s => s.Gorevler).ThenInclude(g => g.AtananKullanici)
+                .Include(s => s.Gorevler).ThenInclude(g => g.GorevEtiketler).ThenInclude(ge => ge.Etiket)
                 .AsSplitQuery()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Id == sprintId);

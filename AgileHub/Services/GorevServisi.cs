@@ -17,17 +17,30 @@ namespace AgileHub.Services
             _yetki = yetki;
         }
 
-        // Projenin görevleri: önce en yüksek öncelik, aynı öncelikte en yeni görev önce
-        // (aynı anda eklenenlerde sıra sabit kalsın diye son olarak Id'ye bakılır).
-        // sadeceBacklog true ise yalnızca sprinte atanmamış görevler gelir.
-        // Durum ve atanan kişi filtreleri isteğe bağlıdır.
-        // AtananKullanici (DTO'daki ad için) ve Sprint (listede sprint adı için) yüklenir.
-        public async Task<IslemSonucu<List<Gorev>>> ProjeGorevleriniGetirAsync(
+        // Eski imza; çağıranlar bozulmasın diye filtreli sürüme yönlendirir.
+        public Task<IslemSonucu<List<Gorev>>> ProjeGorevleriniGetirAsync(
             int projeId,
             string kullaniciId,
             bool sadeceBacklog = false,
             GorevDurumu? durum = null,
             string? atananKullaniciId = null)
+        {
+            return ProjeGorevleriniGetirAsync(
+                projeId,
+                kullaniciId,
+                new GorevFiltresi(Durum: durum, AtananKullaniciId: atananKullaniciId, SadeceBacklog: sadeceBacklog));
+        }
+
+        // Projenin görevleri: önce en yüksek öncelik, aynı öncelikte en yeni görev önce
+        // (aynı anda eklenenlerde sıra sabit kalsın diye son olarak Id'ye bakılır).
+        // Filtrelerin hepsi isteğe bağlıdır ve birlikte (VE) uygulanır.
+        // Arama başlıkta veya açıklamada geçen görevleri bulur; büyük/küçük harf farkını
+        // veritabanının sıralama kuralı (collation) belirler.
+        // AtananKullanici (DTO'daki ad için), Sprint (listede sprint adı için) ve etiketler (rozetler için) yüklenir.
+        public async Task<IslemSonucu<List<Gorev>>> ProjeGorevleriniGetirAsync(
+            int projeId,
+            string kullaniciId,
+            GorevFiltresi filtre)
         {
             if (!await _db.Projeler.AnyAsync(p => p.Id == projeId))
             {
@@ -41,24 +54,43 @@ namespace AgileHub.Services
 
             var sorgu = _db.Gorevler.Where(g => g.ProjeId == projeId);
 
-            if (sadeceBacklog)
+            if (filtre.SadeceBacklog)
             {
                 sorgu = sorgu.Where(g => g.SprintId == null);
             }
 
-            if (durum is GorevDurumu d)
+            var arama = filtre.Arama?.Trim();
+            if (!string.IsNullOrEmpty(arama))
             {
-                sorgu = sorgu.Where(g => g.Durum == d);
+                sorgu = sorgu.Where(g => g.Baslik.Contains(arama)
+                    || (g.Aciklama != null && g.Aciklama.Contains(arama)));
             }
 
-            if (!string.IsNullOrEmpty(atananKullaniciId))
+            if (filtre.Durum is GorevDurumu durum)
             {
-                sorgu = sorgu.Where(g => g.AtananKullaniciId == atananKullaniciId);
+                sorgu = sorgu.Where(g => g.Durum == durum);
+            }
+
+            if (filtre.Oncelik is GorevOnceligi oncelik)
+            {
+                sorgu = sorgu.Where(g => g.Oncelik == oncelik);
+            }
+
+            if (filtre.EtiketId is int etiketId)
+            {
+                sorgu = sorgu.Where(g => g.GorevEtiketler.Any(ge => ge.EtiketId == etiketId));
+            }
+
+            if (!string.IsNullOrEmpty(filtre.AtananKullaniciId))
+            {
+                sorgu = sorgu.Where(g => g.AtananKullaniciId == filtre.AtananKullaniciId);
             }
 
             var gorevler = await sorgu
                 .Include(g => g.AtananKullanici)
                 .Include(g => g.Sprint)
+                .Include(g => g.GorevEtiketler).ThenInclude(ge => ge.Etiket)
+                .AsSplitQuery()
                 .OrderByDescending(g => g.Oncelik)
                 .ThenByDescending(g => g.OlusturmaTarihi)
                 .ThenByDescending(g => g.Id)
