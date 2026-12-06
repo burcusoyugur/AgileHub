@@ -138,6 +138,9 @@ Uç açıklamaları controller'lardaki `/// <summary>` yorumlarından gelir (`Ag
 | `PATCH /api/gorevler/{id}/sprint` | `200` güncel görev (`sprintId: null` → backlog) | `400`, `401`, `403`, `404` |
 | `PATCH /api/gorevler/{id}/durum` | `200` güncel görev (gövde: `{ "durum": "Yapiliyor" }`) | `400` geçersiz durum, `401`, `403`, `404` |
 | `DELETE /api/gorevler/{id}` | `204` | `401`, `403`, `404` |
+| `GET /api/gorevler/{gorevId}/yorumlar` | `200` görevin yorumları (eskiden yeniye) | `401`, `403`, `404` |
+| `POST /api/gorevler/{gorevId}/yorumlar` | `201` eklenen yorum (gövde: `{ "metin": "..." }`) | `400` boş veya 2000 karakterden uzun, `401`, `403`, `404` |
+| `DELETE /api/yorumlar/{id}` | `204` | `401`, `403` yorumu yazan değil, `404` |
 
 Hata yanıtları ProblemDetails biçimindedir:
 

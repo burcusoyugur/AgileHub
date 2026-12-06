@@ -239,3 +239,39 @@ Authorization: Bearer {{testToken}}
 Content-Type: application/json
 
 { "durum": "Bitti" }
+
+###############################################################################
+# 7. Yorumlar (YorumlarApiController)
+###############################################################################
+
+### 7.1 Projenin görevleri; ilk görevin yorumları kullanılır → 200
+# @name yorumGorevleri
+GET {{baseUrl}}/api/projeler/{{projeId}}/gorevler
+Authorization: Bearer {{adminToken}}
+
+### 7.2 Görevin yorumları, eskiden yeniye → 200
+GET {{baseUrl}}/api/gorevler/{{yorumGorevleri.response.body.$[0].id}}/yorumlar
+Authorization: Bearer {{adminToken}}
+
+### 7.3 Yorum ekle → 201 + yorum (yazan adı dolu)
+# @name yorumEkle
+POST {{baseUrl}}/api/gorevler/{{yorumGorevleri.response.body.$[0].id}}/yorumlar
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "metin": "API'den eklenen deneme yorumu" }
+
+### 7.4 Boş yorum → 400 "Yorum boş olamaz."
+POST {{baseUrl}}/api/gorevler/{{yorumGorevleri.response.body.$[0].id}}/yorumlar
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "metin": "   " }
+
+### 7.5 Başkasının yorumunu sil (test kullanıcısı) → 403
+DELETE {{baseUrl}}/api/yorumlar/{{yorumEkle.response.body.$.id}}
+Authorization: Bearer {{testToken}}
+
+### 7.6 Kendi yorumunu sil → 204
+DELETE {{baseUrl}}/api/yorumlar/{{yorumEkle.response.body.$.id}}
+Authorization: Bearer {{adminToken}}
