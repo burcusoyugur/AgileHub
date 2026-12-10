@@ -287,3 +287,19 @@ Authorization: Bearer {{testToken}}
 ### 7.6 Kendi yorumunu sil → 204
 DELETE {{baseUrl}}/api/yorumlar/{{yorumEkle.response.body.$.id}}
 Authorization: Bearer {{adminToken}}
+
+###############################################################################
+# 8. Görevlerim (GorevlerimApiController)
+###############################################################################
+
+### 8.1 Bana atanmış açık görevler, bütün projelerden → 200 + liste
+GET {{baseUrl}}/api/gorevlerim
+Authorization: Bearer {{adminToken}}
+
+### 8.2 Bitti filtresi (sadeceAcik yok sayılır) → 200
+GET {{baseUrl}}/api/gorevlerim?durum=Bitti
+Authorization: Bearer {{adminToken}}
+
+### 8.3 Geçersiz durum → 400 "Geçersiz durum..."
+GET {{baseUrl}}/api/gorevlerim?durum=Uydurma
+Authorization: Bearer {{adminToken}}
