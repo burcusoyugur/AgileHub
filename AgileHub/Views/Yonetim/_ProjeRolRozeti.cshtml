@@ -1,0 +1,13 @@
+@model (bool SahipMi, ProjeRolu Rol)
+@if (Model.SahipMi)
+{
+    <span class="badge rounded-pill text-bg-primary">Sahip</span>
+}
+else if (Model.Rol == ProjeRolu.Yonetici)
+{
+    <span class="badge rounded-pill text-bg-info">Proje yöneticisi</span>
+}
+else
+{
+    <span class="badge rounded-pill text-bg-secondary">Üye</span>
+}
