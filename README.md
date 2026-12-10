@@ -141,6 +141,7 @@ Uç açıklamaları controller'lardaki `/// <summary>` yorumlarından gelir (`Ag
 | `GET /api/gorevler/{gorevId}/yorumlar` | `200` görevin yorumları (eskiden yeniye) | `401`, `403`, `404` |
 | `POST /api/gorevler/{gorevId}/yorumlar` | `201` eklenen yorum (gövde: `{ "metin": "..." }`) | `400` boş veya 2000 karakterden uzun, `401`, `403`, `404` |
 | `DELETE /api/yorumlar/{id}` | `204` | `401`, `403` yorumu yazan değil, `404` |
+| `GET /api/gorevlerim?durum=&projeId=&sadeceAcik=` | `200` bana atanmış görevler (üyesi olunan projelerden; durum verilirse `sadeceAcik` yok sayılır) | `400` geçersiz durum, `401` |
 
 Hata yanıtları ProblemDetails biçimindedir:
 
