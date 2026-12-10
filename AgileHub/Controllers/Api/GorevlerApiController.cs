@@ -63,25 +63,6 @@ namespace AgileHub.Controllers.Api
             }
 
             return sonuc.Deger!.Select(g => g.ToDto()).ToList();
-
-            // Boş değer filtre yok demektir; ad (büyük/küçük harf farketmez) veya tanımlı sayı kabul edilir.
-            static bool EnumCozumle<T>(string? metin, out T? deger) where T : struct, Enum
-            {
-                deger = null;
-
-                if (string.IsNullOrWhiteSpace(metin))
-                {
-                    return true;
-                }
-
-                if (Enum.TryParse<T>(metin.Trim(), ignoreCase: true, out var sonucDeger) && Enum.IsDefined(sonucDeger))
-                {
-                    deger = sonucDeger;
-                    return true;
-                }
-
-                return false;
-            }
         }
 
         /// <summary>Görevi getirir. Yalnızca projenin üyeleri görebilir.</summary>

@@ -37,5 +37,26 @@ namespace AgileHub.Controllers.Api
         protected ActionResult HataSonucu(IslemSonucu sonuc) => HataSonucu(sonuc.Durum, sonuc.Hata);
 
         protected ActionResult HataSonucu<T>(IslemSonucu<T> sonuc) => HataSonucu(sonuc.Durum, sonuc.Hata);
+
+        // Sorgu parametresindeki enum'u çözer. Enum'lar metin olarak alınır ki geçersiz değerde
+        // Türkçe mesaj dönebilelim (otomatik model doğrulaması İngilizce mesaj veriyordu).
+        // Boş değer filtre yok demektir; ad (büyük/küçük harf farketmez) veya tanımlı sayı kabul edilir.
+        protected static bool EnumCozumle<T>(string? metin, out T? deger) where T : struct, Enum
+        {
+            deger = null;
+
+            if (string.IsNullOrWhiteSpace(metin))
+            {
+                return true;
+            }
+
+            if (Enum.TryParse<T>(metin.Trim(), ignoreCase: true, out var sonucDeger) && Enum.IsDefined(sonucDeger))
+            {
+                deger = sonucDeger;
+                return true;
+            }
+
+            return false;
+        }
     }
 }
