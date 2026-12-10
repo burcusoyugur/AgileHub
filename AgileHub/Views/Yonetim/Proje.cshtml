@@ -1,0 +1,151 @@
+@model ProjeYonetimDetayi
+@{
+    var p = Model.Proje;
+    ViewData["Title"] = p.Ad;
+    var devredilebilecekler = Model.Uyeler.Where(u => !u.SahipMi).ToList();
+    var silmeOnayi = $"Proje, {p.SprintSayisi} sprint ve {p.GorevSayisi} görev kalıcı olarak silinecek. Emin misin?";
+}
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<nav class="small mb-3" aria-label="Gezinme">
+    <a asp-action="Projeler">&larr; Projeler</a>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    <h1 class="h3 mb-0 text-break">@p.Ad</h1>
+    @if (p.AktifSprintAdi is string aktif)
+    {
+        <span class="badge rounded-pill text-bg-success">Aktif: @aktif</span>
+    }
+</div>
+<p class="text-muted small mb-2">
+    Sahip: @p.SahipAdSoyad (@p.SahipEmail) · Oluşturma: @p.OlusturmaTarihi.ToString("dd.MM.yyyy")
+</p>
+<p class="mb-4 text-break" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Açıklama eklenmemiş." : Model.Aciklama)</p>
+
+<div class="row g-3 mb-4">
+    @foreach (var d in Model.GorevSayilari)
+    {
+        <div class="col-6 col-md-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="h4 mb-0">@d.GorevSayisi</div>
+                    <div class="text-muted small">@d.Durum.Metin()</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<section class="mb-4" aria-labelledby="uyeler-baslik">
+    <h2 id="uyeler-baslik" class="h5 mb-3">Üyeler (@Model.Uyeler.Count)</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Ad soyad</th>
+                    <th>E-posta</th>
+                    <th>Rol</th>
+                    <th>Katılma</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Uyeler)
+                {
+                    <tr>
+                        <td class="text-nowrap"><a asp-action="Kullanici" asp-route-id="@u.KullaniciId">@u.AdSoyad</a></td>
+                        <td class="text-nowrap">@u.Email</td>
+                        <td><partial name="_ProjeRolRozeti" model="(u.SahipMi, u.Rol)" /></td>
+                        <td class="text-nowrap">@u.KatilmaTarihi.ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="mb-4" aria-labelledby="sprintler-baslik">
+    <h2 id="sprintler-baslik" class="h5 mb-3">Sprintler (@Model.Sprintler.Count)</h2>
+    @if (Model.Sprintler.Count == 0)
+    {
+        <p class="text-muted">Bu projede sprint yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Sprint</th>
+                        <th>Durum</th>
+                        <th>Tarih</th>
+                        <th class="text-end">Biten / Toplam SP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Sprintler)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@s.Ad</td>
+                            <td><partial name="~/Views/Sprint/_SprintDurumRozeti.cshtml" model="s.Durum" /></td>
+                            <td class="text-nowrap">@s.BaslangicTarihi.ToString("dd.MM.yyyy") – @s.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end text-nowrap">@s.TamamlananStoryPoint / @s.ToplamStoryPoint</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <section class="card h-100" aria-labelledby="devret-baslik">
+            <div class="card-body">
+                <h2 id="devret-baslik" class="h5 mb-3">Sahipliği devret</h2>
+                @if (devredilebilecekler.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Projede sahipten başka üye yok. Önce projeye üye eklenmeli.</p>
+                }
+                else
+                {
+                    <form asp-action="SahipligiDevret" asp-route-id="@p.Id" method="post"
+                          onsubmit="return confirm('Projenin sahipliği seçilen üyeye devredilsin mi?');">
+                        <label for="yeniSahipId" class="form-label small">Yeni sahip (projenin üyelerinden)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <select id="yeniSahipId" name="yeniSahipId" class="form-select form-select-sm w-auto mw-100">
+                                @foreach (var u in devredilebilecekler)
+                                {
+                                    <option value="@u.KullaniciId">@u.AdSoyad (@u.Email)</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">Devret</button>
+                        </div>
+                        <p class="text-muted small mt-2 mb-0">Yeni sahip proje yöneticisi olur; eski sahip projede kalır.</p>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="card h-100 border-danger-subtle" aria-labelledby="sil-baslik">
+            <div class="card-body">
+                <h2 id="sil-baslik" class="h5 mb-3">Projeyi sil</h2>
+                <p class="small mb-2">Proje, sprintleri, görevleri ve yorumlarıyla kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+                <form asp-action="ProjeSil" asp-route-id="@p.Id" method="post" data-onay="@silmeOnayi"
+                      onsubmit="return confirm(this.dataset.onay);">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Projeyi sil</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
