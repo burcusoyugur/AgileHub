@@ -34,6 +34,9 @@ namespace AgileHub.Models
 
         public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
+        // Görev Bitti'ye geçtiği an; Bitti'den çıkınca null olur (bkz. GorevServisi). Burndown grafiği bu tarihe bakar.
+        public DateTime? TamamlanmaTarihi { get; set; }
+
         public int ProjeId { get; set; }
         public Proje? Proje { get; set; }
 

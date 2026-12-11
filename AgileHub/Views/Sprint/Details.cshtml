@@ -43,6 +43,7 @@
         {
             <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
         }
+        <a class="btn btn-outline-info" asp-action="Ozet" asp-route-id="@Model.Id">Sprint özeti</a>
         <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
     </div>
 </div>
@@ -87,6 +88,15 @@
 </div>
 
 <section class="mb-4">
+    <h2 class="h5">Burndown</h2>
+    <div class="card">
+        <div class="card-body">
+            @await Component.InvokeAsync("Burndown", new { sprintId = Model.Id })
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
     <h2 class="h5">Görevler</h2>
     @if (!Model.Gorevler.Any())
     {
@@ -123,3 +133,8 @@
 </section>
 
 <a asp-action="Index" asp-route-projeId="@Model.ProjeId">&larr; Sprintlere dön</a>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/burndown.js" asp-append-version="true"></script>
+}

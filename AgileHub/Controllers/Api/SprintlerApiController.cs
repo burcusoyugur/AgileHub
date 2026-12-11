@@ -10,10 +10,15 @@ namespace AgileHub.Controllers.Api
     public class SprintlerApiController : ApiTemelController
     {
         private readonly SprintServisi _sprintServisi;
+        private readonly BurndownServisi _burndownServisi;
+        private readonly SprintOzetiServisi _ozetServisi;
 
-        public SprintlerApiController(SprintServisi sprintServisi)
+        public SprintlerApiController(
+            SprintServisi sprintServisi, BurndownServisi burndownServisi, SprintOzetiServisi ozetServisi)
         {
             _sprintServisi = sprintServisi;
+            _burndownServisi = burndownServisi;
+            _ozetServisi = ozetServisi;
         }
 
         /// <summary>Projenin sprintlerini listeler (başlangıç tarihi en yeni önce).</summary>
@@ -74,6 +79,52 @@ namespace AgileHub.Controllers.Api
                 .ThenByDescending(g => g.Id)
                 .Select(g => g.ToDto())
                 .ToList();
+        }
+
+        /// <summary>Sprintin burndown verisini getirir: başlangıçtan bitişe her gün için ideal ve kalan story point.</summary>
+        /// <remarks>
+        /// İdeal çizgi toplamdan 0'a doğrusal iner. `kalan`, o günün sonunda bitmemiş görevlerin story point toplamıdır;
+        /// bugünden sonraki günlerde ve planlanan sprintte `null` döner.
+        /// </remarks>
+        /// <param name="id">Sprint kimliği.</param>
+        [HttpGet("sprintler/{id:int}/burndown")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<BurndownDto>> Burndown(int id)
+        {
+            var sonuc = await _burndownServisi.GetirAsync(id, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                return HataSonucu(sonuc);
+            }
+
+            return sonuc.Deger!.ToDto();
+        }
+
+        /// <summary>Sprint özetini getirir: ilerleme, duruma ve kişiye göre dağılım.</summary>
+        /// <remarks>
+        /// İlerleme story point'e göre hesaplanır. Bitmeyen görevler ve burndown özette yoktur;
+        /// görevler için `GET /api/sprintler/{id}/gorevler`, burndown için `GET /api/sprintler/{id}/burndown` kullanılır.
+        /// </remarks>
+        /// <param name="id">Sprint kimliği.</param>
+        [HttpGet("sprintler/{id:int}/ozet")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<SprintOzetiDto>> Ozet(int id)
+        {
+            var sonuc = await _ozetServisi.GetirAsync(id, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                return HataSonucu(sonuc);
+            }
+
+            return sonuc.Deger!.ToDto();
         }
     }
 }

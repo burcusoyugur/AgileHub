@@ -87,4 +87,33 @@ namespace AgileHub.Models
 
     // Yorum ekleme gövdesi: { "metin": "..." }. Boşluk ve uzunluk kuralları YorumServisi'nde.
     public record YorumIstegi(string? Metin);
+
+    // Burndown grafiğinin bir günü. Kalan bugünden sonraki günlerde ve planlanan sprintte null.
+    public record BurndownNoktasiDto(DateTime Gun, double Ideal, int? Kalan);
+
+    // GET /api/sprintler/{id}/burndown yanıtı. Mobil bu alan adlarını birebir okur.
+    public record BurndownDto(int SprintId, int ToplamStoryPoint, List<BurndownNoktasiDto> Noktalar);
+
+    // Sprint özetindeki bir görev durumunun görev sayısı ve story point'i. Dört durum da döner.
+    public record DurumDagilimiDto(GorevDurumu Durum, int GorevSayisi, int StoryPoint);
+
+    // Sprint özetindeki bir kişinin payı; kullaniciId null ise "Atanmamış" satırıdır.
+    public record KisiDagilimiDto(string? KullaniciId, string AdSoyad, int GorevSayisi, int StoryPoint, int TamamlananStoryPoint);
+
+    // GET /api/sprintler/{id}/ozet yanıtı. Bitmeyen görevler ve burndown yok; mobil onları ayrı uçlardan alır.
+    public record SprintOzetiDto(
+        int SprintId,
+        string Ad,
+        SprintDurumu Durum,
+        DateTime BaslangicTarihi,
+        DateTime BitisTarihi,
+        int ToplamGun,
+        int KalanGun,
+        int ToplamGorev,
+        int BitenGorev,
+        int ToplamStoryPoint,
+        int TamamlananStoryPoint,
+        int IlerlemeYuzdesi,
+        List<DurumDagilimiDto> DurumDagilimi,
+        List<KisiDagilimiDto> KisiDagilimi);
 }
