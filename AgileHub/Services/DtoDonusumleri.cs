@@ -79,5 +79,14 @@ namespace AgileHub.Services
                 kullanici?.Soyad ?? string.Empty,
                 uye.Rol);
         }
+
+        // Sprint adı, durumu ve tarihleri DTO'da yok; mobil onları GET /api/sprintler/{id}'den alır.
+        public static BurndownDto ToDto(this BurndownVerisi veri)
+        {
+            return new BurndownDto(
+                veri.SprintId,
+                veri.ToplamStoryPoint,
+                veri.Noktalar.Select(n => new BurndownNoktasiDto(n.Gun, n.Ideal, n.Kalan)).ToList());
+        }
     }
 }

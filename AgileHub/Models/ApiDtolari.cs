@@ -87,4 +87,10 @@ namespace AgileHub.Models
 
     // Yorum ekleme gövdesi: { "metin": "..." }. Boşluk ve uzunluk kuralları YorumServisi'nde.
     public record YorumIstegi(string? Metin);
+
+    // Burndown grafiğinin bir günü. Kalan bugünden sonraki günlerde ve planlanan sprintte null.
+    public record BurndownNoktasiDto(DateTime Gun, double Ideal, int? Kalan);
+
+    // GET /api/sprintler/{id}/burndown yanıtı. Mobil bu alan adlarını birebir okur.
+    public record BurndownDto(int SprintId, int ToplamStoryPoint, List<BurndownNoktasiDto> Noktalar);
 }
