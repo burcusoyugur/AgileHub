@@ -147,9 +147,9 @@
                     <div class="sprint-izgara">
                         @foreach (var sprint in Model.AktifSprintler)
                         {
-                            <a class="sprint-kart" href="/Sprint/Details/@sprint.Id">
+                            <div class="sprint-kart position-relative">
                                 <span class="sprint-ust">
-                                    <strong>@sprint.Ad</strong>
+                                    <strong><a class="stretched-link text-reset text-decoration-none" href="/Sprint/Details/@sprint.Id">@sprint.Ad</a></strong>
                                     <span class="rozet @(sprint.KalanGun <= 2 ? "rozet-kirmizi" : "rozet-yesil")">@KalanGunMetni(sprint.KalanGun)</span>
                                 </span>
                                 <span class="sprint-alt">@sprint.ProjeAdi · bitiş @sprint.BitisTarihi.ToString("dd.MM.yyyy")</span>
@@ -160,8 +160,8 @@
                                     </span>
                                     <span class="ilerleme-yuzde">%@sprint.IlerlemeYuzdesi</span>
                                 </span>
-                                <span class="sprint-alt">@sprint.TamamlananStoryPoint / @sprint.ToplamStoryPoint story point tamamlandı</span>
-                            </a>
+                                <span class="sprint-alt">@sprint.TamamlananStoryPoint / @sprint.ToplamStoryPoint story point tamamlandı · <a class="position-relative" style="z-index: 2" href="/Sprint/Ozet/@sprint.Id">Özet</a></span>
+                            </div>
                         }
                     </div>
                 }
