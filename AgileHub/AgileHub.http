@@ -287,3 +287,16 @@ Authorization: Bearer {{testToken}}
 ### 7.6 Kendi yorumunu sil → 204
 DELETE {{baseUrl}}/api/yorumlar/{{yorumEkle.response.body.$.id}}
 Authorization: Bearer {{adminToken}}
+
+###############################################################################
+# 8. Burndown (SprintlerApiController, GET .../burndown)
+###############################################################################
+
+### 8.1 Projenin sprintleri; ilk (en yeni) sprint kullanılır → 200
+# @name burndownSprintleri
+GET {{baseUrl}}/api/projeler/{{projeId}}/sprintler
+Authorization: Bearer {{adminToken}}
+
+### 8.2 Sprintin burndown verisi: her gün ideal ve kalan SP, bugünden sonrası kalan null → 200
+GET {{baseUrl}}/api/sprintler/{{burndownSprintleri.response.body.$[0].id}}/burndown
+Authorization: Bearer {{adminToken}}
