@@ -288,7 +288,7 @@ namespace AgileHub.Services
             gorev.Baslik = baslik.Trim();
             gorev.Aciklama = BosIseNull(aciklama);
             gorev.Oncelik = oncelik;
-            gorev.Durum = durum;
+            DurumuAyarla(gorev, durum);
             gorev.StoryPoint = storyPoint;
             gorev.AtananKullaniciId = atananKullaniciId;
             await _db.SaveChangesAsync();
@@ -343,11 +343,33 @@ namespace AgileHub.Services
 
             if (gorev.Durum != yeniDurum)
             {
-                gorev.Durum = yeniDurum;
+                DurumuAyarla(gorev, yeniDurum);
                 await _db.SaveChangesAsync();
             }
 
             return IslemSonucu<Gorev>.Basarili(gorev);
+        }
+
+        // Durum değişirken tamamlanma tarihini de günceller (burndown grafiği bu tarihe bakar):
+        // Bitti'ye geçen görevin tarihi şimdi olur, Bitti'den çıkanınki silinir.
+        // Durum aynı kalıyorsa tarihe dokunulmaz; böylece düzenleme formu kaydedilince tarih değişmez.
+        private static void DurumuAyarla(Gorev gorev, GorevDurumu yeniDurum)
+        {
+            if (gorev.Durum == yeniDurum)
+            {
+                return;
+            }
+
+            if (yeniDurum == GorevDurumu.Bitti)
+            {
+                gorev.TamamlanmaTarihi = DateTime.Now;
+            }
+            else if (gorev.Durum == GorevDurumu.Bitti)
+            {
+                gorev.TamamlanmaTarihi = null;
+            }
+
+            gorev.Durum = yeniDurum;
         }
     }
 }

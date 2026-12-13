@@ -155,6 +155,9 @@ namespace AgileHub.Migrations
                     b.Property<int?>("StoryPoint")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("TamamlanmaTarihi")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AtananKullaniciId");

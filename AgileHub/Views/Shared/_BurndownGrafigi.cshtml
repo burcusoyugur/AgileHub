@@ -1,0 +1,31 @@
+@model BurndownVerisi
+@*
+    Sprint burndown grafiği. Veri BurndownServisi.GetirAsync'ten gelir; grafiği wwwroot/js/burndown.js çizer.
+    Kullanım:
+        <partial name="_BurndownGrafigi" model="Model.Burndown" />
+    ve sayfanın sonunda:
+        @section Scripts {
+            <script src="~/lib/chart.js/chart.umd.min.js"></script>
+            <script src="~/js/burndown.js" asp-append-version="true"></script>
+        }
+*@
+@{
+    // Çizginin bittiği gün (bugün ya da sprintin son günü); hiç yoksa sprint başlamamıştır.
+    var sonKalan = Model.Noktalar.LastOrDefault(n => n.Kalan is not null)?.Kalan;
+}
+
+@if (Model.ToplamStoryPoint == 0)
+{
+    <p class="text-muted mb-0">Bu sprintte story point yok.</p>
+}
+else if (sonKalan is null)
+{
+    <p class="text-muted mb-0">Sprint başlayınca grafik çizilir.</p>
+}
+else
+{
+    <div style="position: relative; height: 260px;">
+        <canvas data-burndown='@Json.Serialize(Model)' role="img"
+                aria-label="@Model.SprintAdi burndown grafiği: toplam @Model.ToplamStoryPoint SP, şu an kalan @sonKalan SP"></canvas>
+    </div>
+}

@@ -241,6 +241,7 @@ namespace AgileHub.Data
 
                     // Görevler sprint başlamadan önceki gün eklenmiş sayılır.
                     var olusturma = sprint.BaslangicTarihi.AddDays(-1).AddHours(9);
+                    var bitenler = new List<Gorev>();
                     foreach (var gorevTanimi in sprintTanimi.Gorevler)
                     {
                         var gorev = GorevOlustur(gorevTanimi, olusturma, kullanicilar, etiketler);
@@ -248,7 +249,14 @@ namespace AgileHub.Data
                         proje.Gorevler.Add(gorev);
                         gorevler[gorevTanimi.Baslik] = gorev;
                         olusturma = olusturma.AddMinutes(30);
+
+                        if (gorev.Durum == GorevDurumu.Bitti)
+                        {
+                            bitenler.Add(gorev);
+                        }
                     }
+
+                    TamamlanmaTarihleriniYay(sprint, bitenler, bugun);
                 }
 
                 var backlogOlusturma = bugun.AddDays(-3).AddHours(14);
@@ -292,7 +300,9 @@ namespace AgileHub.Data
                 Durum = tanim.Durum,
                 StoryPoint = tanim.StoryPoint,
                 AtananKullaniciId = tanim.Atanan is null ? null : kullanicilar[tanim.Atanan].Id,
-                OlusturmaTarihi = olusturma
+                OlusturmaTarihi = olusturma,
+                // Sprintteki biten görevlerin tarihi sonra TamamlanmaTarihleriniYay ile değişir.
+                TamamlanmaTarihi = tanim.Durum == GorevDurumu.Bitti ? olusturma : null
             };
 
             // Seed'de olmayan bir etiket adı sessizce atlanır.
@@ -305,6 +315,24 @@ namespace AgileHub.Data
             }
 
             return gorev;
+        }
+
+        // Burndown grafiği gerçekçi görünsün diye sprintin biten görevleri sprint günlerine eşit aralıkla yayılır:
+        // n biten görevden i'ncisi (0'dan) başlangıç + (i+1)·süre/(n+1) gün sonra, saat 16:00'da bitmiş sayılır.
+        // Süre aktif sprintte bugüne kadar geçen gün sayısıdır (gelecek tarih çıkmaz);
+        // tamamlanmış sprintte bütün sprinttir, böylece grafik bitişten önce sıfıra iner.
+        private static void TamamlanmaTarihleriniYay(Sprint sprint, List<Gorev> bitenler, DateTime bugun)
+        {
+            var son = sprint.BitisTarihi < bugun ? sprint.BitisTarihi : bugun;
+            var sure = Math.Max(0, (son - sprint.BaslangicTarihi).TotalDays);
+            var simdi = DateTime.Now;
+
+            for (var i = 0; i < bitenler.Count; i++)
+            {
+                var gun = Math.Round((i + 1) * sure / (bitenler.Count + 1));
+                var tarih = sprint.BaslangicTarihi.AddDays(gun).AddHours(16);
+                bitenler[i].TamamlanmaTarihi = tarih < simdi ? tarih : simdi;
+            }
         }
     }
 }
