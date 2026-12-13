@@ -16,17 +16,23 @@ namespace AgileHub.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SprintServisi _sprintServisi;
         private readonly ProjeYetkiServisi _yetki;
+        private readonly SprintOzetiServisi _ozetServisi;
+        private readonly BurndownServisi _burndownServisi;
 
         public SprintController(
             ApplicationDbContext db,
             UserManager<ApplicationUser> userManager,
             SprintServisi sprintServisi,
-            ProjeYetkiServisi yetki)
+            ProjeYetkiServisi yetki,
+            SprintOzetiServisi ozetServisi,
+            BurndownServisi burndownServisi)
         {
             _db = db;
             _userManager = userManager;
             _sprintServisi = sprintServisi;
             _yetki = yetki;
+            _ozetServisi = ozetServisi;
+            _burndownServisi = burndownServisi;
         }
 
         private string KullaniciId => _userManager.GetUserId(User)!;
@@ -177,6 +183,21 @@ namespace AgileHub.Controllers
             }
 
             return View(sonuc.Deger);
+        }
+
+        // GET: /Sprint/Ozet/5
+        public async Task<IActionResult> Ozet(int id)
+        {
+            var sonuc = await _ozetServisi.GetirAsync(id, KullaniciId);
+
+            if (!sonuc.BasariliMi)
+            {
+                return HataSonucu(sonuc.Durum);
+            }
+
+            var burndown = await _burndownServisi.GetirAsync(id, KullaniciId);
+
+            return View(sonuc.Deger! with { Burndown = burndown.Deger });
         }
 
         // POST: /Sprint/Baslat/5

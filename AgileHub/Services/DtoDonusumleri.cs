@@ -88,5 +88,26 @@ namespace AgileHub.Services
                 veri.ToplamStoryPoint,
                 veri.Noktalar.Select(n => new BurndownNoktasiDto(n.Gun, n.Ideal, n.Kalan)).ToList());
         }
+
+        // BitmeyenGorevler ve Burndown API'ye alınmaz; mobil onları ayrı uçlardan okur.
+        public static SprintOzetiDto ToDto(this SprintOzeti ozet)
+        {
+            return new SprintOzetiDto(
+                ozet.SprintId,
+                ozet.Ad,
+                ozet.Durum,
+                ozet.BaslangicTarihi,
+                ozet.BitisTarihi,
+                ozet.ToplamGun,
+                ozet.KalanGun,
+                ozet.ToplamGorev,
+                ozet.BitenGorev,
+                ozet.ToplamStoryPoint,
+                ozet.TamamlananStoryPoint,
+                ozet.IlerlemeYuzdesi,
+                ozet.DurumDagilimi.Select(d => new DurumDagilimiDto(d.Durum, d.GorevSayisi, d.StoryPoint)).ToList(),
+                ozet.KisiDagilimi.Select(k => new KisiDagilimiDto(
+                    k.KullaniciId, k.AdSoyad, k.GorevSayisi, k.StoryPoint, k.TamamlananStoryPoint)).ToList());
+        }
     }
 }

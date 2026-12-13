@@ -1,0 +1,224 @@
+@using AgileHub.Services
+@model SprintOzeti
+@{
+    ViewData["Title"] = $"{Model.Ad} – Özet";
+
+    // Çubuk renkleri durum rozetleriyle aynı tonlardadır; renkler tema değişkenlerinden gelir.
+    string DurumRengi(GorevDurumu durum) => durum switch
+    {
+        GorevDurumu.Yapiliyor => "var(--ah-mor)",
+        GorevDurumu.Test => "var(--ah-mavi)",
+        GorevDurumu.Bitti => "var(--ah-yesil)",
+        _ => "var(--ah-soluk)"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Ad <partial name="_SprintDurumRozeti" model="Model.Durum" /></h1>
+        <div class="text-muted small">
+            @Model.ProjeAdi · @Model.BaslangicTarihi.ToString("dd.MM.yyyy") – @Model.BitisTarihi.ToString("dd.MM.yyyy")
+        </div>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.SprintId">&larr; Sprint detayı</a>
+</div>
+
+@if (Model.Durum == SprintDurumu.İptalEdildi)
+{
+    <div class="alert alert-warning">Bu sprint iptal edildi.</div>
+}
+
+<section class="mb-4">
+    <h2 class="h5">Sprint hedefi</h2>
+    @if (string.IsNullOrWhiteSpace(Model.Hedef))
+    {
+        <p class="text-muted mb-0">Hedef eklenmemiş.</p>
+    }
+    else
+    {
+        <p class="mb-0" style="white-space: pre-line">@Model.Hedef</p>
+    }
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">%@Model.IlerlemeYuzdesi</div>
+                <div class="text-muted small">İlerleme</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">@Model.TamamlananStoryPoint / @Model.ToplamStoryPoint</div>
+                <div class="text-muted small">Biten SP / Toplam SP</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">@Model.BitenGorev / @Model.ToplamGorev</div>
+                <div class="text-muted small">Biten görev / Toplam görev</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">@Model.KalanGun</div>
+                <div class="text-muted small">Kalan gün (toplam @Model.ToplamGun)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="mb-4">
+    <h2 class="h5">Duruma göre dağılım</h2>
+    <div class="card">
+        <div class="card-body">
+            @if (Model.ToplamGorev == 0)
+            {
+                <p class="text-muted mb-0">Bu sprintte henüz görev yok.</p>
+            }
+            else
+            {
+                <div class="progress-stacked mb-3" role="img"
+                     aria-label="Görevlerin duruma göre dağılımı" style="height: 14px">
+                    @foreach (var satir in Model.DurumDagilimi.Where(d => d.GorevSayisi > 0))
+                    {
+                        var oran = (double)satir.GorevSayisi * 100 / Model.ToplamGorev;
+                        <div class="progress" role="progressbar" title="@satir.Durum.Metin(): @satir.GorevSayisi görev"
+                             style="width: @oran.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%">
+                            <div class="progress-bar" style="background-color: @DurumRengi(satir.Durum)"></div>
+                        </div>
+                    }
+                </div>
+            }
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Durum</th>
+                            <th class="text-end">Görev</th>
+                            <th class="text-end">SP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var satir in Model.DurumDagilimi)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="d-inline-block rounded-circle me-1" aria-hidden="true"
+                                          style="width: .65rem; height: .65rem; background-color: @DurumRengi(satir.Durum)"></span>
+                                    @satir.Durum.Metin()
+                                </td>
+                                <td class="text-end">@satir.GorevSayisi</td>
+                                <td class="text-end">@satir.StoryPoint</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <h2 class="h5">Kişiye göre dağılım</h2>
+    @if (!Model.KisiDagilimi.Any())
+    {
+        <p class="text-muted">Bu sprintte henüz görev yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Kişi</th>
+                        <th class="text-end">Görev</th>
+                        <th class="text-end">SP</th>
+                        <th class="text-end">Biten SP</th>
+                        <th style="min-width: 120px">İlerleme</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kisi in Model.KisiDagilimi)
+                    {
+                        var yuzde = kisi.StoryPoint > 0 ? kisi.TamamlananStoryPoint * 100 / kisi.StoryPoint : 0;
+                        <tr>
+                            <td>@kisi.AdSoyad</td>
+                            <td class="text-end">@kisi.GorevSayisi</td>
+                            <td class="text-end">@kisi.StoryPoint</td>
+                            <td class="text-end">@kisi.TamamlananStoryPoint</td>
+                            <td>
+                                <div class="progress" role="progressbar" aria-label="@kisi.AdSoyad ilerlemesi"
+                                     aria-valuenow="@yuzde" aria-valuemin="0" aria-valuemax="100" style="height: 6px">
+                                    <div class="progress-bar bg-success" style="width: @yuzde%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="mb-4">
+    <h2 class="h5">Burndown</h2>
+    <div class="card">
+        <div class="card-body">
+            @if (Model.Burndown is not null)
+            {
+                <partial name="_BurndownGrafigi" model="Model.Burndown" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <h2 class="h5">Bitmeyen görevler</h2>
+    @if (!Model.BitmeyenGorevler.Any())
+    {
+        <p class="text-muted">Bitmeyen görev yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Başlık</th>
+                        <th>Durum</th>
+                        <th>Öncelik</th>
+                        <th>SP</th>
+                        <th>Atanan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var gorev in Model.BitmeyenGorevler)
+                    {
+                        <tr>
+                            <td><a asp-controller="Gorev" asp-action="Details" asp-route-id="@gorev.Id">@gorev.Baslik</a></td>
+                            <td><partial name="_GorevDurumRozeti" model="gorev.Durum" /></td>
+                            <td><partial name="_GorevOncelikRozeti" model="gorev.Oncelik" /></td>
+                            <td>@gorev.StoryPoint</td>
+                            <td>@gorev.AtananAdSoyad</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<a asp-action="Details" asp-route-id="@Model.SprintId">&larr; Sprint detayına dön</a>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/burndown.js" asp-append-version="true"></script>
+}

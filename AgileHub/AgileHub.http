@@ -300,3 +300,16 @@ Authorization: Bearer {{adminToken}}
 ### 8.2 Sprintin burndown verisi: her gün ideal ve kalan SP, bugünden sonrası kalan null → 200
 GET {{baseUrl}}/api/sprintler/{{burndownSprintleri.response.body.$[0].id}}/burndown
 Authorization: Bearer {{adminToken}}
+
+###############################################################################
+# 9. Sprint özeti (SprintlerApiController, GET .../ozet)
+###############################################################################
+
+### 9.1 Projenin sprintleri; ilk (en yeni) sprint kullanılır → 200
+# @name ozetSprintleri
+GET {{baseUrl}}/api/projeler/{{projeId}}/sprintler
+Authorization: Bearer {{adminToken}}
+
+### 9.2 Sprint özeti: ilerleme, duruma ve kişiye göre dağılım → 200
+GET {{baseUrl}}/api/sprintler/{{ozetSprintleri.response.body.$[0].id}}/ozet
+Authorization: Bearer {{adminToken}}
