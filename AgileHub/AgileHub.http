@@ -313,3 +313,19 @@ Authorization: Bearer {{adminToken}}
 ### 9.2 Sprint özeti: ilerleme, duruma ve kişiye göre dağılım → 200
 GET {{baseUrl}}/api/sprintler/{{ozetSprintleri.response.body.$[0].id}}/ozet
 Authorization: Bearer {{adminToken}}
+
+###############################################################################
+# 10. Görevlerim (GorevlerimApiController)
+###############################################################################
+
+### 10.1 Bana atanmış açık görevler, bütün projelerden → 200 + liste
+GET {{baseUrl}}/api/gorevlerim
+Authorization: Bearer {{adminToken}}
+
+### 10.2 Bitti filtresi (sadeceAcik yok sayılır) → 200
+GET {{baseUrl}}/api/gorevlerim?durum=Bitti
+Authorization: Bearer {{adminToken}}
+
+### 10.3 Geçersiz durum → 400 "Geçersiz durum..."
+GET {{baseUrl}}/api/gorevlerim?durum=Uydurma
+Authorization: Bearer {{adminToken}}

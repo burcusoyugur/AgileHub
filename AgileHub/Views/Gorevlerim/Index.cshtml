@@ -1,0 +1,130 @@
+@model GorevlerimViewModel
+@{
+    ViewData["Title"] = "Görevlerim";
+
+    // Durum değiştirildikten sonra aynı filtreyle bu sayfaya dönülür.
+    var donusAdresi = $"{Context.Request.Path}{Context.Request.QueryString}";
+
+    // Çipler seçili projeyi korur.
+    var projeRotasi = Model.ProjeId?.ToString();
+
+    // Çiplerin sırası listedeki sırayla aynı: Yapılıyor → Test → Yapılacak → Bitti.
+    var durumSirasi = new[] { GorevDurumu.Yapiliyor, GorevDurumu.Test, GorevDurumu.Yapilacak, GorevDurumu.Bitti };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Görevlerim</h1>
+        <div class="text-muted small">Üyesi olduğun projelerde sana atanmış görevler</div>
+    </div>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<ul class="nav nav-pills flex-wrap gap-1 mb-3" aria-label="Durum filtresi">
+    <li class="nav-item">
+        <a class="nav-link py-1 px-2 @(Model.AcikSecili ? "active" : "")" aria-current="@(Model.AcikSecili ? "page" : null)"
+           asp-action="Index" asp-route-projeId="@projeRotasi">Açık (@Model.AcikSayisi)</a>
+    </li>
+    @foreach (var d in durumSirasi)
+    {
+        var secili = Model.Durum == d;
+        <li class="nav-item">
+            <a class="nav-link py-1 px-2 @(secili ? "active" : "")" aria-current="@(secili ? "page" : null)"
+               asp-action="Index" asp-route-durum="@d" asp-route-projeId="@projeRotasi">@d.Metin() (@Model.Sayilar.GetValueOrDefault(d))</a>
+        </li>
+    }
+    <li class="nav-item">
+        <a class="nav-link py-1 px-2 @(Model.Tumu ? "active" : "")" aria-current="@(Model.Tumu ? "page" : null)"
+           asp-action="Index" asp-route-tumu="true" asp-route-projeId="@projeRotasi">Tümü (@Model.ToplamSayisi)</a>
+    </li>
+</ul>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    @if (Model.Durum is GorevDurumu seciliDurum)
+    {
+        <input type="hidden" name="durum" value="@seciliDurum" />
+    }
+    @if (Model.Tumu)
+    {
+        <input type="hidden" name="tumu" value="true" />
+    }
+    <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+        <label for="projeId" class="form-label small mb-1">Proje</label>
+        <select id="projeId" name="projeId" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Bütün projeler</option>
+            @foreach (var proje in Model.Projeler)
+            {
+                <option value="@proje.Id" selected="@(Model.ProjeId == proje.Id)">@proje.Ad</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Uygula</button>
+        @if (Model.FiltreVarMi)
+        {
+            <a class="btn btn-sm btn-link" asp-action="Index">Temizle</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Gorevler.Any())
+{
+    <div class="alert alert-info">
+        @if (Model.FiltreVarMi)
+        {
+            <text>Bu filtreyle eşleşen görev yok.</text>
+        }
+        else
+        {
+            <text>Sana atanmış açık görev yok.</text>
+        }
+    </div>
+}
+else
+{
+    <div class="list-group mb-2">
+        @foreach (var gorev in Model.Gorevler)
+        {
+            <div class="list-group-item">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <a class="fw-semibold text-break" asp-controller="Gorev" asp-action="Details" asp-route-id="@gorev.Id">@gorev.Baslik</a>
+                            <partial name="~/Views/Gorev/_GorevOncelikRozeti.cshtml" model="gorev.Oncelik" />
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 text-muted small mt-1">
+                            <partial name="~/Views/Gorev/_GorevDurumRozeti.cshtml" model="gorev.Durum" />
+                            <span class="text-break">@gorev.Proje?.Ad</span>
+                            <span>· @(gorev.Sprint?.Ad ?? "Backlog")</span>
+                            <span>· @(gorev.StoryPoint is int sp ? $"{sp} SP" : "SP yok")</span>
+                            <partial name="_EtiketRozetleri" model="gorev.GorevEtiketler.Select(ge => ge.Etiket)" />
+                        </div>
+                    </div>
+                    <form asp-controller="Gorev" asp-action="DurumGuncelle" method="post" class="d-flex gap-1 align-items-center">
+                        <input type="hidden" name="id" value="@gorev.Id" />
+                        <input type="hidden" name="donusAdresi" value="@donusAdresi" />
+                        <label for="durum-@gorev.Id" class="visually-hidden">Durum</label>
+                        <select id="durum-@gorev.Id" name="durum" class="form-select form-select-sm w-auto">
+                            @foreach (var d in Enum.GetValues<GorevDurumu>())
+                            {
+                                <option value="@d" selected="@(gorev.Durum == d)">@d.Metin()</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Kaydet</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="text-muted small mb-3">@Model.Gorevler.Count görev · @Model.ToplamStoryPoint story point</div>
+}
