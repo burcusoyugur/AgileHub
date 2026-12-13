@@ -7,18 +7,23 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AgileHub.Controllers
 {
-    // Yönetici paneli yalnızca site yöneticisinindir; kullanıcı kuralları KullaniciYonetimServisi'nde.
-    // 7. haftada proje yönetimi de buraya eklenecek.
+    // Yönetici paneli yalnızca site yöneticisinindir. Kullanıcı kuralları KullaniciYonetimServisi'nde,
+    // bütün projeler üzerindeki işler ProjeYonetimServisi'nde.
     [Authorize(Roles = Roller.Yonetici)]
     public class YonetimController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly KullaniciYonetimServisi _yonetimServisi;
+        private readonly ProjeYonetimServisi _projeYonetimServisi;
 
-        public YonetimController(UserManager<ApplicationUser> userManager, KullaniciYonetimServisi yonetimServisi)
+        public YonetimController(
+            UserManager<ApplicationUser> userManager,
+            KullaniciYonetimServisi yonetimServisi,
+            ProjeYonetimServisi projeYonetimServisi)
         {
             _userManager = userManager;
             _yonetimServisi = yonetimServisi;
+            _projeYonetimServisi = projeYonetimServisi;
         }
 
         private string KullaniciId => _userManager.GetUserId(User)!;
@@ -100,6 +105,69 @@ namespace AgileHub.Controllers
         {
             var sonuc = await _yonetimServisi.KilidiAcAsync(id, KullaniciId);
             return SonucuGoster(sonuc, id, "Hesabın kilidi açıldı.");
+        }
+
+        // GET: /Yonetim/Projeler?arama=kütüp
+        public async Task<IActionResult> Projeler(string? arama)
+        {
+            return View(new ProjeListesiViewModel
+            {
+                Arama = arama,
+                Projeler = await _projeYonetimServisi.ListeleAsync(arama)
+            });
+        }
+
+        // GET: /Yonetim/Proje/5
+        public async Task<IActionResult> Proje(int id)
+        {
+            var sonuc = await _projeYonetimServisi.DetayAsync(id);
+
+            if (!sonuc.BasariliMi)
+            {
+                return NotFound();
+            }
+
+            return View(sonuc.Deger);
+        }
+
+        // POST: /Yonetim/SahipligiDevret
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SahipligiDevret(int id, string? yeniSahipId)
+        {
+            var sonuc = await _projeYonetimServisi.SahipligiDevretAsync(id, yeniSahipId);
+
+            if (sonuc.Durum == IslemDurumu.Bulunamadi)
+            {
+                return NotFound();
+            }
+
+            if (sonuc.BasariliMi)
+            {
+                TempData["Mesaj"] = "Projenin sahipliği devredildi.";
+            }
+            else
+            {
+                TempData["Hata"] = sonuc.Hata;
+            }
+
+            return RedirectToAction(nameof(Proje), new { id });
+        }
+
+        // POST: /Yonetim/ProjeSil
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ProjeSil(int id)
+        {
+            var sonuc = await _projeYonetimServisi.SilAsync(id);
+
+            if (!sonuc.BasariliMi)
+            {
+                return NotFound();
+            }
+
+            TempData["Mesaj"] = $"\"{sonuc.Deger}\" projesi silindi.";
+            return RedirectToAction(nameof(Projeler));
         }
     }
 }

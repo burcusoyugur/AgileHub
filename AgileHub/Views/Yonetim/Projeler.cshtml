@@ -1,0 +1,91 @@
+@model ProjeListesiViewModel
+@{
+    ViewData["Title"] = "Projeler";
+    var filtreVar = !string.IsNullOrWhiteSpace(Model.Arama);
+}
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<nav class="small mb-3" aria-label="Gezinme">
+    <a asp-action="Index">&larr; Yönetim paneli</a>
+</nav>
+
+<div class="mb-3">
+    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+    <p class="text-muted small mb-0">Sistemdeki bütün projeler; üyesi olmadığın projeler de görünür.</p>
+</div>
+
+<form asp-action="Projeler" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label for="arama" class="form-label small mb-1">Ara</label>
+        <input id="arama" name="arama" value="@Model.Arama" class="form-control form-control-sm" placeholder="Proje adı, sahibin adı veya e-postası" />
+    </div>
+    <div class="col-12 col-md-auto d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Ara</button>
+        @if (filtreVar)
+        {
+            <a class="btn btn-sm btn-link" asp-action="Projeler">Temizle</a>
+        }
+    </div>
+</form>
+
+@if (Model.Projeler.Count == 0)
+{
+    <div class="alert alert-info">
+        @(filtreVar ? "Aramanla eşleşen proje yok." : "Henüz proje yok.")
+    </div>
+}
+else
+{
+    <div class="text-muted small mb-2">@Model.Projeler.Count proje</div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Proje</th>
+                    <th>Sahip</th>
+                    <th class="text-center">Üye</th>
+                    <th class="text-center">Sprint</th>
+                    <th class="text-center">Görev</th>
+                    <th>Aktif sprint</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Projeler)
+                {
+                    <tr>
+                        <td class="text-nowrap">
+                            <a asp-action="Proje" asp-route-id="@p.Id">@p.Ad</a>
+                            <div class="text-muted small">@p.OlusturmaTarihi.ToString("dd.MM.yyyy")</div>
+                        </td>
+                        <td class="text-nowrap">
+                            @p.SahipAdSoyad
+                            <div class="text-muted small">@p.SahipEmail</div>
+                        </td>
+                        <td class="text-center">@p.UyeSayisi</td>
+                        <td class="text-center">@p.SprintSayisi</td>
+                        <td class="text-center">@p.GorevSayisi</td>
+                        <td class="text-nowrap">
+                            @if (p.AktifSprintAdi is string aktif)
+                            {
+                                <span class="badge rounded-pill text-bg-success">@aktif</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Yok</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="Proje" asp-route-id="@p.Id">Ayrıntı</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

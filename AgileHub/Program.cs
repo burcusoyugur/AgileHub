@@ -89,6 +89,7 @@ builder.Services.AddScoped<KullaniciYonetimServisi>();
 builder.Services.AddScoped<BurndownServisi>();
 builder.Services.AddScoped<SprintOzetiServisi>();
 builder.Services.AddScoped<GorevlerimServisi>();
+builder.Services.AddScoped<ProjeYonetimServisi>();
 
 // Enum'lar API'de sayı yerine ad olarak gönderilir (ör. "Yapiliyor").
 builder.Services.AddControllersWithViews()
