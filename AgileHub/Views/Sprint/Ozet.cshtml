@@ -204,8 +204,8 @@
                     {
                         <tr>
                             <td><a asp-controller="Gorev" asp-action="Details" asp-route-id="@gorev.Id">@gorev.Baslik</a></td>
-                            <td><partial name="_GorevDurumRozeti" model="gorev.Durum" /></td>
-                            <td><partial name="_GorevOncelikRozeti" model="gorev.Oncelik" /></td>
+                            <td><partial name="~/Views/Gorev/_GorevDurumRozeti.cshtml" model="gorev.Durum" /></td>
+                            <td><partial name="~/Views/Gorev/_GorevOncelikRozeti.cshtml" model="gorev.Oncelik" /></td>
                             <td>@gorev.StoryPoint</td>
                             <td>@gorev.AtananAdSoyad</td>
                         </tr>
