@@ -161,45 +161,90 @@ Enum alanları sayı değil ad olarak gönderilir ve döner: `"oncelik": "Yuksek
 
 ### Test sonuçları
 
-14 Kasım 2026, `main` (44a50f8) + `hafta4/swagger` (düzeltmelerden sonra yeniden çalıştırıldı), yerel veritabanı. Kullanıcılar: `admin@agilehub.local` (proje 2'nin üyesi), `test@agilehub.local` (hiçbir projenin üyesi değil).
+14 Aralık 2026, `main` (351899f) + `hafta8/test`, temiz veritabanı ve demo verisiyle (`dotnet ef database update` → `dotnet run`). Kullanıcılar: `admin@agilehub.local` (üç projenin de üyesi), `test@agilehub.local` (yalnızca "Kütüphane Otomasyonu"nun üyesi), `esra@agilehub.local` (yorum silme senaryosu için). Proje 2 = "AgileHub Web", sprint 6 = onun aktif sprinti. 82 isteğin hepsi beklenen durum kodunu döndürdü; Türkçe olmayan yanıtlar en altta ayrıca listelenmiştir.
 
 | # | İstek | Senaryo | Beklenen | Sonuç |
 | --- | --- | --- | --- | --- |
 | 1.1 | `POST /api/auth/login` | Doğru bilgiler | 200 + token | ✅ 200 |
-| 1.3 | `POST /api/auth/login` | Hatalı şifre / olmayan kullanıcı | 401 + Türkçe başlık | ✅ 401 "E-posta veya şifre hatalı" |
-| 1.4 | `POST /api/auth/login` | Geçersiz e-posta biçimi / boş alanlar | 400 + Türkçe hata | ✅ 400 "Geçerli bir e-posta adresi gir." |
+| 1.3 | `POST /api/auth/login` | Hatalı şifre | 401 + Türkçe başlık | ✅ 401 "E-posta veya şifre hatalı" |
+| 1.4 | `POST /api/auth/login` | Geçersiz e-posta biçimi | 400 | ✅ 400 "Geçerli bir e-posta adresi gir." (başlık İngilizce, bkz. altta) |
 | 1.5 | `POST /api/auth/register` | Kayıtlı e-posta | 409 + Türkçe başlık | ✅ 409 "Bu e-posta ile kayıtlı bir hesap var" |
-| 1.6 | `POST /api/auth/register` | Şifre 3 karakter | 400 + Türkçe hata | ✅ 400 "Şifre en az 6 karakter…" |
-| 1.7 | `GET /api/auth/me` | Token ile | 200 + kullanıcı | ✅ 200 |
-| 1.8 | `GET /api/auth/me` | Token yok | 401 + ProblemDetails, yönlendirme yok | ✅ 401 "İstekte token yok." |
-| 1.9 | `GET /api/auth/me` | Bozuk token | 401 + ProblemDetails | ✅ 401 "Token geçersiz veya süresi dolmuş." |
-| 2.1 | `GET /api/projeler` | Admin | 200 + liste | ✅ 200, 1 proje |
-| 2.1 | `GET /api/projeler` | Test kullanıcısı | 200 + boş liste | ✅ 200, `[]` |
+| 1.6 | `POST /api/auth/register` | Şifre 3 karakter | 400 | ✅ 400 |
+| 1.7 | `GET /api/auth/me` | Token ile | 200 | ✅ 200 |
+| 1.8 | `GET /api/auth/me` | Token yok | 401 + ProblemDetails | ✅ 401 "Oturum açman gerekiyor" |
+| 1.9 | `GET /api/auth/me` | Bozuk token | 401 | ✅ 401 |
+| 2.1 | `GET /api/projeler` | Admin / test kullanıcısı | 200 + 3 / 1 proje | ✅ 200, 3 / 1 proje |
 | 2.2 | `GET /api/projeler` | Token yok | 401 | ✅ 401 |
 | 2.3 | `GET /api/projeler/2` | Üye | 200 | ✅ 200 |
-| 2.4 | `GET /api/projeler/2` | Üye değil | 403 | ✅ 403 |
-| 2.5 | `GET /api/projeler/999999` | Olmayan proje | 404 | ✅ 404 |
-| 2.6 | `GET /api/projeler/2/uyeler` | Üye | 200 | ✅ 200 |
-| 2.7 | `GET /api/projeler/2/uyeler` | Üye değil | 403 | ✅ 403 |
-| 3.1 | `GET /api/projeler/2/sprintler` | Üye | 200 | ✅ 200 |
-| 3.2 | `GET /api/projeler/2/sprintler` | Üye değil | 403 | ✅ 403 |
+| 2.4 | `GET /api/projeler/2` | Üye değil | 403 | ✅ 403 "Bu kayda erişim yetkin yok" |
+| 2.5 | `GET /api/projeler/999999` | Olmayan proje | 404 | ✅ 404 "Kayıt bulunamadı" |
+| 2.6 / 2.7 | `GET /api/projeler/2/uyeler` | Üye / üye değil | 200 / 403 | ✅ 200 / 403 |
+| 3.1 / 3.2 | `GET /api/projeler/2/sprintler` | Üye / üye değil | 200 / 403 | ✅ 200 / 403 |
 | 3.3 | `GET /api/projeler/999999/sprintler` | Olmayan proje | 404 | ✅ 404 |
-| 3.4 | `GET /api/sprintler/999999` | Olmayan sprint | 404 | ✅ 404 |
-| 3.5 | `GET /api/sprintler/999999/gorevler` | Olmayan sprint | 404 | ✅ 404 |
-| 4.1 | `GET /api/projeler/2/gorevler` | Üye | 200 | ✅ 200 |
-| 4.2 | `GET /api/projeler/2/gorevler` | Üye değil | 403 | ✅ 403 |
+| 3.4 | `GET /api/sprintler/6` | Üye / üye değil / olmayan sprint | 200 / 403 / 404 | ✅ 200 / 403 / 404 |
+| 3.5 | `GET /api/sprintler/6/gorevler` | Üye / olmayan sprint | 200 / 404 | ✅ 200 / 404 |
+| 4.1 / 4.2 | `GET /api/projeler/2/gorevler` | Üye / üye değil | 200 / 403 | ✅ 200 / 403 |
 | 4.3 | `GET /api/gorevler/999999` | Olmayan görev | 404 | ✅ 404 |
-| 5.x | Görev ekle / güncelle / sprinte ata / sil | `hafta4/api-gorev-yazma` | 201 / 200 / 200 / 204, tekrar silme 404 | ⏳ dal birleşince (17 Kasım test turu) |
+| 4.4 | `GET /api/projeler/2/gorevler?arama=ekran` | Arama | 200 | ✅ 200 |
+| 4.5 | `GET /api/projeler/2/gorevler?etiketId=1&oncelik=Yuksek` | Etiket + öncelik | 200 | ✅ 200 |
+| 4.6 / 4.7 | `GET /api/projeler/2/gorevler?oncelik=Uydurma` (`durum=Uydurma`) | Tanımsız öncelik / durum | 400 + Türkçe başlık | ✅ 400 "Geçersiz istek" |
+| 5.1 | `POST /api/projeler/2/gorevler` | Boş başlık; yalnızca boşluktan oluşan başlık | 400 | ✅ 400 "Başlık zorunludur." (ikisinde de) |
+| 5.2 | `POST /api/projeler/2/gorevler` | Story point 150; 301 karakterlik başlık | 400 | ✅ 400 "Story point 0 ile 100 arasında olmalıdır." / 400 |
+| 5.3 | `POST /api/projeler/2/gorevler` | Üye değil / olmayan proje | 403 / 404 | ✅ 403 / 404 |
+| 5.4 | `POST /api/projeler/2/gorevler` | Geçerli görev | 201 + `Location` | ✅ 201, `Location` başlığı var |
+| 5.5 | `GET /api/gorevler/{id}` | Eklenen görev | 200 | ✅ 200 |
+| 5.6 | `PUT /api/gorevler/{id}` | Güncelle / üye değil / olmayan görev / story point −1 | 200 / 403 / 404 / 400 | ✅ 200 / 403 / 404 / 400 |
+| 5.7 | `PATCH /api/gorevler/{id}/sprint` | Sprinte ata / backlog'a al / olmayan sprint / üye değil | 200 / 200 / 404 / 403 | ✅ 200 / 200 / 404 / 403 |
+| 5.8 | `DELETE /api/gorevler/{id}` | Üye değil / sil / tekrar sil | 403 / 204 / 404 | ✅ 403 / 204 / 404 |
+| 6.2 | `PATCH /api/gorevler/{id}/durum` | Bitti'ye al / Bitti'den çıkar | 200 | ✅ 200 / 200 |
+| 6.3 | `PATCH /api/gorevler/{id}/durum` | Tanımsız durum (`"Uydurma"`, `99`) | 400 | ✅ 400 / 400 "Geçersiz istek" |
+| 6.4 / 6.5 | `PATCH /api/gorevler/{id}/durum` | Üye değil / olmayan görev | 403 / 404 | ✅ 403 / 404 |
+| 7.2 | `GET /api/gorevler/{id}/yorumlar` | Üye / üye değil / olmayan görev | 200 / 403 / 404 | ✅ 200 / 403 / 404 |
+| 7.3 | `POST /api/gorevler/{id}/yorumlar` | Yorum ekle | 201 | ✅ 201 |
+| 7.4 | `POST /api/gorevler/{id}/yorumlar` | Boş yorum / 2001 karakter / üye değil | 400 / 400 / 403 | ✅ 400 / 400 / 403 |
+| 7.5 | `DELETE /api/yorumlar/{id}` | Yazan değil | 403 | ✅ 403 |
+| 7.6 | `DELETE /api/yorumlar/{id}` | Kendi yorumu / tekrar sil | 204 / 404 | ✅ 204 / 404 |
+| 8.1 | `GET /api/sprintler/6/burndown` | Aktif sprint | 200 | ✅ 200 |
+| 8.2 | `GET /api/sprintler/{id}/burndown` | Üye değil / olmayan sprint / token yok | 403 / 404 / 401 | ✅ 403 / 404 / 401 |
+| 9.1 | `GET /api/sprintler/6/ozet` | Aktif sprint | 200 | ✅ 200 |
+| 9.2 | `GET /api/sprintler/{id}/ozet` | Üye değil / olmayan sprint / token yok | 403 / 404 / 401 | ✅ 403 / 404 / 401 |
+| 10.1 | `GET /api/gorevlerim` | Açık görevlerim | 200 + liste | ✅ 200 |
+| 10.2 | `GET /api/gorevlerim?durum=Bitti` | Bitti filtresi | 200 | ✅ 200 |
+| 10.3 | `GET /api/gorevlerim?durum=Uydurma` | Geçersiz durum | 400 | ✅ 400 "Geçersiz istek" |
+| 10.4 | `GET /api/gorevlerim` | Token yok | 401 | ✅ 401 |
+| 11.1 | `POST /api/projeler/2/gorevler` | Bozuk JSON (`{bozuk`) | 400 + Türkçe mesaj | ⏳ 400, ama İngilizce; `hafta8/dogrulamalar` birleşince yeniden |
+| 11.2 | `POST /api/projeler/2/gorevler` | Tanımsız öncelik (`"Uydurma"`) | 400 + Türkçe mesaj | ⏳ 400, ama İngilizce; `hafta8/dogrulamalar` birleşince yeniden |
+| 11.3 | `POST /api/projeler/2/gorevler` | `"storyPoint": "abc"` | 400 + Türkçe mesaj | ⏳ 400, ama İngilizce; `hafta8/dogrulamalar` birleşince yeniden |
 
-Swagger kontrolleri: yalnızca `/api` uçları listeleniyor ✅, enum'lar ad olarak görünüyor ✅, uç açıklamaları ve olası durum kodları görünüyor ✅, Authorize düğmesi çalışıyor ✅.
+Swagger kontrolleri (4. hafta): yalnızca `/api` uçları listeleniyor ✅, enum'lar ad olarak görünüyor ✅, uç açıklamaları ve olası durum kodları görünüyor ✅, Authorize düğmesi çalışıyor ✅.
 
-İlk test turunda bulunan ve bu dalda düzeltilen sorunlar:
+Durum kodları beklenenle aynı; Türkçe olmayan yanıtlar şunlar (`hafta8/dogrulamalar` dalının konusu):
 
-| Sorun | Düzeltme |
+| Yanıt | Şu anki hali |
 | --- | --- |
-| Token yokken veya geçersizken dönen `401` yanıtının gövdesi boştu | `Program.cs`: `JwtBearerEvents.OnChallenge` ile ProblemDetails gövdesi (`"Oturum açman gerekiyor"`) |
-| Giriş ve kayıt doğrulama mesajları İngilizceydi | `ApiDtolari.cs`: `GirisIstegi` ve `KayitIstegi` alanlarına Türkçe `ErrorMessage` |
-| Hatalı giriş `401` ve kayıtlı e-posta `409` yanıtlarının başlığı İngilizceydi | `AuthApiController`: Türkçe `title`; kilitli hesap için ayrı mesaj |
+| Model doğrulama 400'lerinin `title` alanı (1.4, 1.6, 5.1, 5.2, 5.6, 6.3) | "One or more validation errors occurred." (alan mesajları Türkçe) |
+| Bozuk JSON ve yanlış tipli alan (11.1–11.3) | `"The istek field is required."`, `"The JSON value could not be converted to AgileHub.Models.GorevOlusturIstegi..."`; iç tip adı yanıtta görünüyor |
+
+### Otomatik testler
+
+Servislerin iş kuralları `AgileHub.Tests/` projesindeki xUnit testleriyle güvence altındadır. Testler bellek içi SQLite kullanır; LocalDB, uygulamayı çalıştırmak ya da veritabanı kurmak gerekmez. Her test kendi veritabanını kurar.
+
+```
+dotnet test AgileHub.Tests
+```
+
+14 Aralık 2026: **92 test, hepsi geçti.**
+
+| Servis | Test | Neyi güvence altına alıyor |
+| --- | --- | --- |
+| `ProjeYetkiServisi` | 8 | Üye / üye değil, proje yöneticisi, rol, proje sahibi |
+| `GorevServisi` | 21 | Yetkisiz / bulunamadı, story point sınırı (0–100), boş başlık, atanan üye kuralı, `Bitti`'ye geçince `TamamlanmaTarihi` dolması, `Bitti`'den çıkınca `null` olması |
+| `SprintServisi` | 15 | Projede ikinci aktif sprint başlatılamaz, yalnızca planlanan sprint başlar, yalnızca aktif sprint tamamlanır (bitmeyen görevler backlog'a döner), bitiş ≥ başlangıç |
+| `BurndownServisi` | 8 | Her gün bir nokta, ideal çizgi toplamdan 0'a iner, bugünden sonrası ve planlanan sprint `Kalan = null`, biten görev tamamlandığı günden itibaren düşer |
+| `SprintOzetiServisi` | 12 | İlerleme yüzdesi story point'e göre (aşağı yuvarlanır), toplam 0 iken %0, dört durumun hepsi dağılımda, atanmamışlar tek satırda, kalan gün |
+| `GorevlerimServisi` | 9 | Yalnızca bana atanmış ve üyesi olduğum projelerdeki görevler, sıra Yapılıyor → Test → Yapılacak → Bitti, `Durum` verilince `SadeceAcik` yok sayılır, durum sayıları |
+| `ProjeYonetimServisi` | 8 | Üye olmayana sahiplik devri geçersiz, devredince yeni sahip `Yonetici`, silince görev / sprint / üyelik kalmaz |
+| `YorumServisi` | 11 | Boş ve 2000 karakteri aşan yorum geçersiz, yorumu yalnızca yazan siler, sıralama |
 
 ## Başlangıç verileri (seed)
 
