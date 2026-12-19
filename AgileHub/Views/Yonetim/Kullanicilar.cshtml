@@ -43,7 +43,7 @@ else
     <div class="text-muted small mb-2">@Model.Kullanicilar.Count kullanıcı</div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle ah-kart-tablo">
             <thead>
                 <tr>
                     <th>Ad soyad</th>
@@ -64,9 +64,9 @@ else
                                 <span class="badge rounded-pill text-bg-danger ms-1">Kilitli</span>
                             }
                         </td>
-                        <td class="text-nowrap">@k.Email</td>
-                        <td><partial name="_RolRozeti" model="k.Rol" /></td>
-                        <td class="text-center">@k.ProjeSayisi</td>
+                        <td class="text-break" data-etiket="E-posta">@k.Email</td>
+                        <td data-etiket="Rol"><partial name="_RolRozeti" model="k.Rol" /></td>
+                        <td class="text-center" data-etiket="Proje">@k.ProjeSayisi</td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="Kullanici" asp-route-id="@k.Id">Yönet</a>
                         </td>

@@ -27,7 +27,7 @@
         <span class="badge rounded-pill text-bg-success">Aktif: @aktif</span>
     }
 </div>
-<p class="text-muted small mb-2">
+<p class="text-muted small mb-2 text-break">
     Sahip: @p.SahipAdSoyad (@p.SahipEmail) · Oluşturma: @p.OlusturmaTarihi.ToString("dd.MM.yyyy")
 </p>
 <p class="mb-4 text-break" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Açıklama eklenmemiş." : Model.Aciklama)</p>
@@ -49,7 +49,7 @@
 <section class="mb-4" aria-labelledby="uyeler-baslik">
     <h2 id="uyeler-baslik" class="h5 mb-3">Üyeler (@Model.Uyeler.Count)</h2>
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle ah-kart-tablo">
             <thead>
                 <tr>
                     <th>Ad soyad</th>
@@ -62,10 +62,10 @@
                 @foreach (var u in Model.Uyeler)
                 {
                     <tr>
-                        <td class="text-nowrap"><a asp-action="Kullanici" asp-route-id="@u.KullaniciId">@u.AdSoyad</a></td>
-                        <td class="text-nowrap">@u.Email</td>
-                        <td><partial name="_ProjeRolRozeti" model="(u.SahipMi, u.Rol)" /></td>
-                        <td class="text-nowrap">@u.KatilmaTarihi.ToString("dd.MM.yyyy")</td>
+                        <td class="text-break"><a asp-action="Kullanici" asp-route-id="@u.KullaniciId">@u.AdSoyad</a></td>
+                        <td class="text-break" data-etiket="E-posta">@u.Email</td>
+                        <td data-etiket="Rol"><partial name="_ProjeRolRozeti" model="(u.SahipMi, u.Rol)" /></td>
+                        <td class="text-nowrap" data-etiket="Katılma">@u.KatilmaTarihi.ToString("dd.MM.yyyy")</td>
                     </tr>
                 }
             </tbody>
@@ -82,7 +82,7 @@
     else
     {
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle ah-kart-tablo">
                 <thead>
                     <tr>
                         <th>Sprint</th>
@@ -95,10 +95,10 @@
                     @foreach (var s in Model.Sprintler)
                     {
                         <tr>
-                            <td class="text-nowrap">@s.Ad</td>
-                            <td><partial name="~/Views/Sprint/_SprintDurumRozeti.cshtml" model="s.Durum" /></td>
-                            <td class="text-nowrap">@s.BaslangicTarihi.ToString("dd.MM.yyyy") – @s.BitisTarihi.ToString("dd.MM.yyyy")</td>
-                            <td class="text-end text-nowrap">@s.TamamlananStoryPoint / @s.ToplamStoryPoint</td>
+                            <td class="text-break">@s.Ad</td>
+                            <td data-etiket="Durum"><partial name="~/Views/Sprint/_SprintDurumRozeti.cshtml" model="s.Durum" /></td>
+                            <td class="text-nowrap" data-etiket="Tarih">@s.BaslangicTarihi.ToString("dd.MM.yyyy") – @s.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end text-nowrap" data-etiket="Biten / Toplam SP">@s.TamamlananStoryPoint / @s.ToplamStoryPoint</td>
                         </tr>
                     }
                 </tbody>
