@@ -6,13 +6,14 @@
 
 <div class="mb-3">
     <label asp-for="Ad" class="form-label"></label>
-    <input asp-for="Ad" class="form-control" placeholder="Sprint 1" />
+    <input asp-for="Ad" class="form-control" maxlength="200" placeholder="Sprint 1" />
     <span asp-validation-for="Ad" class="text-danger"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Hedef" class="form-label"></label>
-    <textarea asp-for="Hedef" class="form-control" rows="3"></textarea>
+    <textarea asp-for="Hedef" class="form-control" rows="3" maxlength="500" aria-describedby="hedef-yardim"></textarea>
+    <div id="hedef-yardim" class="form-text">İsteğe bağlı, en fazla 500 karakter.</div>
     <span asp-validation-for="Hedef" class="text-danger"></span>
 </div>
 

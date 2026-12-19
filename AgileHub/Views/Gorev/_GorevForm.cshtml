@@ -15,13 +15,14 @@
 
 <div class="mb-3">
     <label asp-for="Baslik" class="form-label"></label>
-    <input asp-for="Baslik" class="form-control" placeholder="Örn. Giriş sayfasına şifremi unuttum bağlantısı ekle" />
+    <input asp-for="Baslik" class="form-control" maxlength="300" placeholder="Örn. Giriş sayfasına şifremi unuttum bağlantısı ekle" />
     <span asp-validation-for="Baslik" class="text-danger"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Aciklama" class="form-label"></label>
-    <textarea asp-for="Aciklama" class="form-control" rows="4"></textarea>
+    <textarea asp-for="Aciklama" class="form-control" rows="4" maxlength="4000" aria-describedby="aciklama-yardim"></textarea>
+    <div id="aciklama-yardim" class="form-text">İsteğe bağlı, en fazla 4000 karakter.</div>
     <span asp-validation-for="Aciklama" class="text-danger"></span>
 </div>
 
@@ -41,9 +42,13 @@
     }
     <div class="col-sm-6 mb-3">
         <label asp-for="StoryPoint" class="form-label"></label>
-        @* min/max verilmez: jQuery Validate onları kendi (İngilizce) mesajıyla denetler; aralık [Range]'den gelir. *@
-        <input asp-for="StoryPoint" type="number" class="form-control" placeholder="Boş bırakılabilir"
-               data-val-number="Story point bir sayı olmalıdır." />
+        @* min/max HTML sınırları [Range] ile aynı. jQuery Validate onları kendi İngilizce mesajıyla da
+           denetlediği için data-msg-min/max aynı Türkçe metni verir. *@
+        <input asp-for="StoryPoint" type="number" min="0" max="100" step="1" class="form-control" placeholder="Boş bırakılabilir"
+               data-val-number="Story point bir sayı olmalıdır."
+               data-msg-min="Story point 0 ile 100 arasında olmalıdır."
+               data-msg-max="Story point 0 ile 100 arasında olmalıdır."
+               data-msg-step="Story point tam sayı olmalıdır." />
         <span asp-validation-for="StoryPoint" class="text-danger"></span>
     </div>
     <div class="col-sm-6 mb-3">
