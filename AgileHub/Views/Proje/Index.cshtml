@@ -3,7 +3,7 @@
     ViewData["Title"] = "Projelerim";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">@ViewData["Title"]</h1>
     <a class="btn btn-primary" asp-action="Create">Yeni proje</a>
 </div>
@@ -22,7 +22,7 @@
 else
 {
     <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table table-hover align-middle ah-kart-tablo">
         <thead>
             <tr>
                 <th>Proje adı</th>
@@ -36,10 +36,10 @@ else
             @foreach (var proje in Model)
             {
                 <tr>
-                    <td><a asp-action="Details" asp-route-id="@proje.Id">@proje.Ad</a></td>
-                    <td>@proje.OlusturanKullanici?.Ad @proje.OlusturanKullanici?.Soyad</td>
-                    <td>@proje.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
-                    <td>@proje.ProjeUyeleri.Count</td>
+                    <td class="text-break"><a asp-action="Details" asp-route-id="@proje.Id">@proje.Ad</a></td>
+                    <td data-etiket="Oluşturan">@proje.OlusturanKullanici?.Ad @proje.OlusturanKullanici?.Soyad</td>
+                    <td data-etiket="Oluşturma tarihi">@proje.OlusturmaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td data-etiket="Üye sayısı">@proje.ProjeUyeleri.Count</td>
                     <td class="text-end">
                         <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@proje.Id">Detay</a>
                     </td>

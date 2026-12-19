@@ -9,8 +9,10 @@
     <div class="col-md-6">
         <form asp-action="Create" method="post">
             <partial name="_EtiketForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Ekle</button>
-            <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+            <div class="d-grid gap-2 d-sm-flex">
+                <button type="submit" class="btn btn-primary">Ekle</button>
+                <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+            </div>
         </form>
     </div>
 </div>
