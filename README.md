@@ -161,15 +161,15 @@ Enum alanları sayı değil ad olarak gönderilir ve döner: `"oncelik": "Yuksek
 
 ### Test sonuçları
 
-14 Aralık 2026, `main` (351899f) + `hafta8/test`, temiz veritabanı ve demo verisiyle (`dotnet ef database update` → `dotnet run`). Kullanıcılar: `admin@agilehub.local` (üç projenin de üyesi), `test@agilehub.local` (yalnızca "Kütüphane Otomasyonu"nun üyesi), `esra@agilehub.local` (yorum silme senaryosu için). Proje 2 = "AgileHub Web", sprint 6 = onun aktif sprinti. 82 isteğin hepsi beklenen durum kodunu döndürdü; Türkçe olmayan yanıtlar en altta ayrıca listelenmiştir.
+19 Aralık 2026, `main` (088f7de, Esra ve Burcu'nun PR'ları dahil) + `hafta8/test`, ayrı bir test veritabanında temiz veritabanı ve demo verisiyle (`dotnet ef database update` → `dotnet run`). Kullanıcılar: `admin@agilehub.local` (üç projenin de üyesi), `test@agilehub.local` (yalnızca "Kütüphane Otomasyonu"nun üyesi), `esra@agilehub.local` (yorum silme senaryosu için). Proje 2 = "AgileHub Web", sprint 6 = onun aktif sprinti. Bütün isteklerin durum kodları beklenen gibi; 400 yanıtlarının hepsi Türkçe.
 
 | # | İstek | Senaryo | Beklenen | Sonuç |
 | --- | --- | --- | --- | --- |
 | 1.1 | `POST /api/auth/login` | Doğru bilgiler | 200 + token | ✅ 200 |
 | 1.3 | `POST /api/auth/login` | Hatalı şifre | 401 + Türkçe başlık | ✅ 401 "E-posta veya şifre hatalı" |
-| 1.4 | `POST /api/auth/login` | Geçersiz e-posta biçimi | 400 | ✅ 400 "Geçerli bir e-posta adresi gir." (başlık İngilizce, bkz. altta) |
+| 1.4 | `POST /api/auth/login` | Geçersiz e-posta biçimi | 400 | ✅ 400 "Geçerli bir e-posta adresi gir." |
 | 1.5 | `POST /api/auth/register` | Kayıtlı e-posta | 409 + Türkçe başlık | ✅ 409 "Bu e-posta ile kayıtlı bir hesap var" |
-| 1.6 | `POST /api/auth/register` | Şifre 3 karakter | 400 | ✅ 400 |
+| 1.6 | `POST /api/auth/register` | Şifre 3 karakter | 400 + Türkçe başlık | ✅ 400 "Şifre en az 6 karakter olmalıdır." |
 | 1.7 | `GET /api/auth/me` | Token ile | 200 | ✅ 200 |
 | 1.8 | `GET /api/auth/me` | Token yok | 401 + ProblemDetails | ✅ 401 "Oturum açman gerekiyor" |
 | 1.9 | `GET /api/auth/me` | Bozuk token | 401 | ✅ 401 |
@@ -212,18 +212,18 @@ Enum alanları sayı değil ad olarak gönderilir ve döner: `"oncelik": "Yuksek
 | 10.2 | `GET /api/gorevlerim?durum=Bitti` | Bitti filtresi | 200 | ✅ 200 |
 | 10.3 | `GET /api/gorevlerim?durum=Uydurma` | Geçersiz durum | 400 | ✅ 400 "Geçersiz istek" |
 | 10.4 | `GET /api/gorevlerim` | Token yok | 401 | ✅ 401 |
-| 11.1 | `POST /api/projeler/2/gorevler` | Bozuk JSON (`{bozuk`) | 400 + Türkçe mesaj | ⏳ 400, ama İngilizce; `hafta8/dogrulamalar` birleşince yeniden |
-| 11.2 | `POST /api/projeler/2/gorevler` | Tanımsız öncelik (`"Uydurma"`) | 400 + Türkçe mesaj | ⏳ 400, ama İngilizce; `hafta8/dogrulamalar` birleşince yeniden |
-| 11.3 | `POST /api/projeler/2/gorevler` | `"storyPoint": "abc"` | 400 + Türkçe mesaj | ⏳ 400, ama İngilizce; `hafta8/dogrulamalar` birleşince yeniden |
+| 11.1 | `POST /api/projeler/2/gorevler` | Bozuk JSON (`{bozuk`) | 400 + Türkçe mesaj | ✅ 400 "İstek gövdesi okunamadı. Alanların türünü kontrol et." |
+| 11.2 | `POST /api/projeler/2/gorevler` | Tanımsız öncelik (`"Uydurma"`) | 400 + Türkçe mesaj | ✅ 400 "Geçerli değerler: Dusuk, Orta, Yuksek, Kritik." |
+| 11.3 | `POST /api/projeler/2/gorevler` | `"storyPoint": "abc"` | 400 + Türkçe mesaj | ✅ 400 "İstek gövdesi okunamadı. Alanların türünü kontrol et." |
+| 11.4 | `POST /api/projeler/2/gorevler` | 301 karakterlik başlık | 400 | ✅ 400 "Başlık en fazla 300 karakter olabilir." |
+| 11.5 | `POST /api/projeler/2/gorevler` | 4001 karakterlik açıklama | 400 | ✅ 400 "Görev açıklaması en fazla 4000 karakter olabilir." |
+| 11.6 | `POST /api/projeler/2/gorevler` | Yalnızca boşluktan oluşan başlık | 400 | ✅ 400 "Başlık zorunludur." |
+| 11.7 | `POST /api/projeler/2/gorevler` | Boş gövde | 400 | ✅ 400 "İstek gövdesi boş olamaz." |
+| 11.8 | `PATCH /api/gorevler/{id}/durum` | Tanımsız durum (`"Uydurma"`) | 400 | ✅ 400 "Geçerli değerler: Yapilacak, Yapiliyor, Test, Bitti." |
 
 Swagger kontrolleri (4. hafta): yalnızca `/api` uçları listeleniyor ✅, enum'lar ad olarak görünüyor ✅, uç açıklamaları ve olası durum kodları görünüyor ✅, Authorize düğmesi çalışıyor ✅.
 
-Durum kodları beklenenle aynı; Türkçe olmayan yanıtlar şunlar (`hafta8/dogrulamalar` dalının konusu):
-
-| Yanıt | Şu anki hali |
-| --- | --- |
-| Model doğrulama 400'lerinin `title` alanı (1.4, 1.6, 5.1, 5.2, 5.6, 6.3) | "One or more validation errors occurred." (alan mesajları Türkçe) |
-| Bozuk JSON ve yanlış tipli alan (11.1–11.3) | `"The istek field is required."`, `"The JSON value could not be converted to AgileHub.Models.GorevOlusturIstegi..."`; iç tip adı yanıtta görünüyor |
+Bütün 400 yanıtlarının `title` alanı "Geçersiz istek"; iç tip adları (`AgileHub.Models...`) yanıtta görünmüyor. Eski sürümde İngilizce dönen yanıtlar `hafta8/dogrulamalar` ile Türkçeleşti.
 
 ### Otomatik testler
 
@@ -233,7 +233,7 @@ Servislerin iş kuralları `AgileHub.Tests/` projesindeki xUnit testleriyle güv
 dotnet test AgileHub.Tests
 ```
 
-14 Aralık 2026: **92 test, hepsi geçti.**
+19 Aralık 2026 (`main` 088f7de ile birleştirildikten sonra): **92 test, hepsi geçti.**
 
 | Servis | Test | Neyi güvence altına alıyor |
 | --- | --- | --- |
