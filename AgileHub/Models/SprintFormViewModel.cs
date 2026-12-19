@@ -15,6 +15,7 @@ namespace AgileHub.Models
         [Display(Name = "Sprint adı")]
         public string Ad { get; set; } = string.Empty;
 
+        [MaxLength(500, ErrorMessage = "Sprint hedefi en fazla 500 karakter olabilir.")]
         [Display(Name = "Sprint hedefi")]
         public string? Hedef { get; set; }
 

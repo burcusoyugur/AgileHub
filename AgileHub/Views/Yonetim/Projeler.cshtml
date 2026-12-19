@@ -43,7 +43,7 @@ else
     <div class="text-muted small mb-2">@Model.Projeler.Count proje</div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle ah-kart-tablo">
             <thead>
                 <tr>
                     <th>Proje</th>
@@ -59,18 +59,18 @@ else
                 @foreach (var p in Model.Projeler)
                 {
                     <tr>
-                        <td class="text-nowrap">
+                        <td class="text-break">
                             <a asp-action="Proje" asp-route-id="@p.Id">@p.Ad</a>
                             <div class="text-muted small">@p.OlusturmaTarihi.ToString("dd.MM.yyyy")</div>
                         </td>
-                        <td class="text-nowrap">
+                        <td class="text-break" data-etiket="Sahip">
                             @p.SahipAdSoyad
                             <div class="text-muted small">@p.SahipEmail</div>
                         </td>
-                        <td class="text-center">@p.UyeSayisi</td>
-                        <td class="text-center">@p.SprintSayisi</td>
-                        <td class="text-center">@p.GorevSayisi</td>
-                        <td class="text-nowrap">
+                        <td class="text-center" data-etiket="Üye">@p.UyeSayisi</td>
+                        <td class="text-center" data-etiket="Sprint">@p.SprintSayisi</td>
+                        <td class="text-center" data-etiket="Görev">@p.GorevSayisi</td>
+                        <td class="text-nowrap" data-etiket="Aktif sprint">
                             @if (p.AktifSprintAdi is string aktif)
                             {
                                 <span class="badge rounded-pill text-bg-success">@aktif</span>

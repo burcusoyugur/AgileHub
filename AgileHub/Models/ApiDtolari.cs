@@ -63,14 +63,14 @@ namespace AgileHub.Models
     // servis yine de son sözü söyler. Proje URL'den gelir, yeni görev hep backlog'da başlar.
     public record GorevOlusturIstegi(
         [Required(ErrorMessage = "Başlık zorunludur."), MaxLength(300, ErrorMessage = "Başlık en fazla 300 karakter olabilir.")] string Baslik,
-        string? Aciklama,
+        [MaxLength(4000, ErrorMessage = "Görev açıklaması en fazla 4000 karakter olabilir.")] string? Aciklama,
         GorevOnceligi Oncelik,
         [Range(0, 100, ErrorMessage = "Story point 0 ile 100 arasında olmalıdır.")] int? StoryPoint,
         string? AtananKullaniciId);
 
     public record GorevGuncelleIstegi(
         [Required(ErrorMessage = "Başlık zorunludur."), MaxLength(300, ErrorMessage = "Başlık en fazla 300 karakter olabilir.")] string Baslik,
-        string? Aciklama,
+        [MaxLength(4000, ErrorMessage = "Görev açıklaması en fazla 4000 karakter olabilir.")] string? Aciklama,
         GorevOnceligi Oncelik,
         GorevDurumu Durum,
         [Range(0, 100, ErrorMessage = "Story point 0 ile 100 arasında olmalıdır.")] int? StoryPoint,

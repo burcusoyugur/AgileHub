@@ -79,7 +79,8 @@
                 scales: {
                     x: {
                         title: { display: true, text: 'Gün', color: soluk },
-                        ticks: { color: soluk, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+                        // Dar ekranda (360 px) tarih etiketleri birbirine değmesin; sığmayanlar atlanır.
+                        ticks: { color: soluk, maxRotation: 0, autoSkip: true, autoSkipPadding: 16, maxTicksLimit: 8 },
                         grid: { color: cizgi }
                     },
                     y: {

@@ -16,6 +16,8 @@
 }
 
 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Evet, sil</button>
-    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+    <div class="d-grid gap-2 d-sm-flex">
+        <button type="submit" class="btn btn-danger">Evet, sil</button>
+        <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+    </div>
 </form>

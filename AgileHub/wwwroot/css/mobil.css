@@ -1,0 +1,156 @@
+/* Mobil uyum (hafta 8): telefon ve tablet için yerleşim kuralları.
+   _Layout.cshtml'de tema.css'ten sonra yüklenir. Renkler tema.css'teki --ah-* değişkenlerinden gelir.
+   Yalnızca görünüm: hiçbir sayfanın metni, formu ya da bağlantısı değişmez. */
+
+/* ---------- Üst menü ---------- */
+/* Uzun e-posta menüyü taşırmasın; tamamı title ile görünür. */
+.ah-menu-eposta {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+@media (min-width: 768px) {
+    .ah-menu-eposta {
+        max-width: 14rem;
+    }
+}
+
+/* Tablodaki uzun sprint adı rozeti hücreyi (ve tabloyu) genişletmesin. */
+.ah-kart-tablo .badge {
+    white-space: normal;
+    text-align: start;
+}
+
+/* ---------- Dokunma hedefleri ----------
+   Telefonda (768 px altı) ve dokunmatik ekranda düğme, form alanı ve sekme bağlantıları
+   en az ~40 px yüksekliğinde olsun. Masaüstünde fare ile kullanılan yoğun görünüm aynı kalır. */
+@media (max-width: 767.98px), (pointer: coarse) {
+    .btn {
+        --bs-btn-padding-y: 0.7rem;
+    }
+
+    .btn-sm {
+        --bs-btn-padding-y: 0.75rem;
+        --bs-btn-padding-x: 0.75rem;
+    }
+
+    /* 16 px'ten küçük yazılı alanlarda iOS Safari odaklanınca sayfayı yakınlaştırıyor. */
+    .form-control,
+    .form-select,
+    .form-control-sm,
+    .form-select-sm {
+        font-size: 16px;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+
+    /* Görevlerim çiplerindeki py-1 gibi yardımcı sınıfları ezmek için !important gerekiyor. */
+    .nav-pills .nav-link {
+        padding-top: 0.7rem !important;
+        padding-bottom: 0.7rem !important;
+    }
+
+    .navbar-toggler {
+        padding: 0.6rem 0.8rem;
+    }
+
+    .form-check-input {
+        width: 1.25em;
+        height: 1.25em;
+    }
+
+    /* Kanban'daki ◀ ▶ düğmeleri (pano.css) parmakla rahat basılsın. */
+    .kanban-tasi .btn {
+        min-width: 3rem;
+    }
+}
+
+/* ---------- Telefon (768 px altı) ---------- */
+@media (max-width: 767.98px) {
+    /* Açılır menüde bağlantılar alt alta, parmakla basılacak kadar aralıklı. */
+    .navbar-collapse .nav-link {
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
+    }
+
+    .navbar-collapse .navbar-text {
+        padding-top: 0.7rem;
+        padding-bottom: 0.2rem;
+    }
+
+    /* Uzun proje/sprint adı taşıyan rozetler satıra sığmazsa kırılsın.
+       break-word (anywhere değil): yanında uzun başlık olan kısa rozet ("Yüksek") harf harf ezilmesin. */
+    .badge {
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    /* ---------- Kart görünümlü tablolar ----------
+       <table class="table ah-kart-tablo"> telefonda her satırı bir kart gibi gösterir.
+       Hücrelerdeki data-etiket, sütun başlığının yerine solda yazılır;
+       etiketi olmayan ilk hücre kartın başlığıdır, son hücredeki düğme tam genişlik olur. */
+    .ah-kart-tablo thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .ah-kart-tablo,
+    .ah-kart-tablo tbody,
+    .ah-kart-tablo tr,
+    .ah-kart-tablo td {
+        display: block;
+        width: 100%;
+    }
+
+    .ah-kart-tablo tr {
+        margin-bottom: 0.75rem;
+        padding: 0.5rem 0.9rem;
+        background: var(--ah-kart);
+        border: 1px solid var(--ah-cizgi);
+        border-radius: 14px;
+    }
+
+    .ah-kart-tablo > :not(caption) > * > td {
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--ah-cizgi);
+        background: transparent;
+        box-shadow: none;
+    }
+
+    /* Bootstrap'in text-nowrap / text-center yardımcıları !important; kartta onları geçersiz kılıyoruz. */
+    .ah-kart-tablo td {
+        text-align: right !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .ah-kart-tablo td[data-etiket]::before {
+        content: attr(data-etiket);
+        float: left;
+        margin-right: 1rem;
+        color: var(--ah-soluk);
+        text-align: left;
+    }
+
+    .ah-kart-tablo td:first-child {
+        text-align: left !important;
+        font-weight: 600;
+    }
+
+    .ah-kart-tablo td:last-child {
+        border-bottom: 0;
+    }
+
+    .ah-kart-tablo td:not([data-etiket]):last-child:not(:first-child) {
+        padding-top: 0.6rem;
+    }
+
+    .ah-kart-tablo td:not([data-etiket]):last-child:not(:first-child) .btn {
+        width: 100%;
+    }
+}

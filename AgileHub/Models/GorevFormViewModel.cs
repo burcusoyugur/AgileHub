@@ -17,6 +17,7 @@ namespace AgileHub.Models
         [Display(Name = "Başlık")]
         public string Baslik { get; set; } = string.Empty;
 
+        [MaxLength(4000, ErrorMessage = "Görev açıklaması en fazla 4000 karakter olabilir.")]
         [Display(Name = "Açıklama")]
         public string? Aciklama { get; set; }
 

@@ -64,7 +64,7 @@ namespace AgileHub.Services
         }
 
         // Form ve API aynı kuralı kullansın diye alan doğrulaması da burada yapılır.
-        private static string? AlanHatasi(string ad, DateTime baslangic, DateTime bitis)
+        private static string? AlanHatasi(string ad, string? hedef, DateTime baslangic, DateTime bitis)
         {
             if (string.IsNullOrWhiteSpace(ad))
             {
@@ -74,6 +74,11 @@ namespace AgileHub.Services
             if (ad.Trim().Length > 200)
             {
                 return "Sprint adı en fazla 200 karakter olabilir.";
+            }
+
+            if (hedef?.Length > 500)
+            {
+                return "Sprint hedefi en fazla 500 karakter olabilir.";
             }
 
             if (bitis.Date <= baslangic.Date)
@@ -98,7 +103,7 @@ namespace AgileHub.Services
                 return IslemSonucu.Yetkisiz();
             }
 
-            if (AlanHatasi(ad, baslangic, bitis) is string hata)
+            if (AlanHatasi(ad, hedef, baslangic, bitis) is string hata)
             {
                 return IslemSonucu.Gecersiz(hata);
             }
@@ -139,7 +144,7 @@ namespace AgileHub.Services
                 return IslemSonucu.Gecersiz("Tamamlanmış veya iptal edilmiş sprint düzenlenemez.");
             }
 
-            if (AlanHatasi(ad, baslangic, bitis) is string hata)
+            if (AlanHatasi(ad, hedef, baslangic, bitis) is string hata)
             {
                 return IslemSonucu.Gecersiz(hata);
             }

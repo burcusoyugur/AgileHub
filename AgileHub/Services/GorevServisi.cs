@@ -152,7 +152,7 @@ namespace AgileHub.Services
         }
 
         // Form ve API aynı kuralı kullansın diye alan doğrulaması da burada yapılır.
-        private static string? AlanHatasi(string baslik, GorevOnceligi oncelik, GorevDurumu durum, int? storyPoint)
+        private static string? AlanHatasi(string baslik, string? aciklama, GorevOnceligi oncelik, GorevDurumu durum, int? storyPoint)
         {
             if (string.IsNullOrWhiteSpace(baslik))
             {
@@ -162,6 +162,11 @@ namespace AgileHub.Services
             if (baslik.Trim().Length > 300)
             {
                 return "Görev başlığı en fazla 300 karakter olabilir.";
+            }
+
+            if (aciklama?.Trim().Length > 4000)
+            {
+                return "Görev açıklaması en fazla 4000 karakter olabilir.";
             }
 
             // API'den sayı olarak tanımsız bir değer gelebilir.
@@ -221,7 +226,7 @@ namespace AgileHub.Services
 
             atananKullaniciId = BosIseNull(atananKullaniciId);
 
-            if (AlanHatasi(baslik, oncelik, GorevDurumu.Yapilacak, storyPoint) is string hata)
+            if (AlanHatasi(baslik, aciklama, oncelik, GorevDurumu.Yapilacak, storyPoint) is string hata)
             {
                 return IslemSonucu.Gecersiz(hata);
             }
@@ -275,7 +280,7 @@ namespace AgileHub.Services
 
             atananKullaniciId = BosIseNull(atananKullaniciId);
 
-            if (AlanHatasi(baslik, oncelik, durum, storyPoint) is string hata)
+            if (AlanHatasi(baslik, aciklama, oncelik, durum, storyPoint) is string hata)
             {
                 return IslemSonucu.Gecersiz(hata);
             }

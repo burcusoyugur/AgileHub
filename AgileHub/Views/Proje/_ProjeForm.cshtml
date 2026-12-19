@@ -4,12 +4,13 @@
 
 <div class="mb-3">
     <label asp-for="Ad" class="form-label"></label>
-    <input asp-for="Ad" class="form-control" />
+    <input asp-for="Ad" class="form-control" maxlength="200" />
     <span asp-validation-for="Ad" class="text-danger"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="Aciklama" class="form-label"></label>
-    <textarea asp-for="Aciklama" class="form-control" rows="4"></textarea>
+    <textarea asp-for="Aciklama" class="form-control" rows="4" maxlength="1000" aria-describedby="aciklama-yardim"></textarea>
+    <div id="aciklama-yardim" class="form-text">İsteğe bağlı, en fazla 1000 karakter.</div>
     <span asp-validation-for="Aciklama" class="text-danger"></span>
 </div>
