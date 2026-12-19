@@ -114,9 +114,35 @@ namespace AgileHub.Services
             return IslemSonucu<Proje>.Basarili(proje);
         }
 
+        // Formdaki sınırlarla aynı (ProjeFormViewModel); form dışından gelen istekler için serviste de denetlenir.
+        private static string? AlanHatasi(string? ad, string? aciklama)
+        {
+            if (string.IsNullOrWhiteSpace(ad))
+            {
+                return "Proje adı zorunludur.";
+            }
+
+            if (ad.Trim().Length > 200)
+            {
+                return "Proje adı en fazla 200 karakter olabilir.";
+            }
+
+            if (aciklama?.Length > 1000)
+            {
+                return "Proje açıklaması en fazla 1000 karakter olabilir.";
+            }
+
+            return null;
+        }
+
         // Oluşturan kişi projenin ilk üyesi ve proje yöneticisi olur.
         public async Task<IslemSonucu<Proje>> OlusturAsync(string ad, string? aciklama, string kullaniciId)
         {
+            if (AlanHatasi(ad, aciklama) is string hata)
+            {
+                return IslemSonucu.Gecersiz(hata);
+            }
+
             var proje = new Proje
             {
                 Ad = ad.Trim(),
@@ -168,6 +194,11 @@ namespace AgileHub.Services
             if (!await _yetki.YonetebilirMiAsync(projeId, kullaniciId))
             {
                 return IslemSonucu.Yetkisiz();
+            }
+
+            if (AlanHatasi(ad, aciklama) is string hata)
+            {
+                return IslemSonucu.Gecersiz(hata);
             }
 
             proje.Ad = ad.Trim();
