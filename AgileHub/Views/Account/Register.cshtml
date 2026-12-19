@@ -12,13 +12,13 @@
 
             <div class="mb-3">
                 <label asp-for="Ad" class="form-label"></label>
-                <input asp-for="Ad" class="form-control" autocomplete="given-name" />
+                <input asp-for="Ad" class="form-control" maxlength="50" autocomplete="given-name" />
                 <span asp-validation-for="Ad" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label asp-for="Soyad" class="form-label"></label>
-                <input asp-for="Soyad" class="form-control" autocomplete="family-name" />
+                <input asp-for="Soyad" class="form-control" maxlength="50" autocomplete="family-name" />
                 <span asp-validation-for="Soyad" class="text-danger"></span>
             </div>
 

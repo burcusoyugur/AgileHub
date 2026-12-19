@@ -13,6 +13,7 @@ namespace AgileHub.Models
         [Display(Name = "Proje adı")]
         public string Ad { get; set; } = string.Empty;
 
+        [MaxLength(1000, ErrorMessage = "Proje açıklaması en fazla 1000 karakter olabilir.")]
         [Display(Name = "Açıklama")]
         public string? Aciklama { get; set; }
     }

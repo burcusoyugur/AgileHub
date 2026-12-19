@@ -92,9 +92,13 @@ builder.Services.AddScoped<GorevlerimServisi>();
 builder.Services.AddScoped<ProjeYonetimServisi>();
 
 // Enum'lar API'de sayı yerine ad olarak gönderilir (ör. "Yapiliyor").
-builder.Services.AddControllersWithViews()
+// Model bağlama ve API doğrulama hataları Türkçe döner (bkz. Services/TurkceDogrulama.cs).
+builder.Services.AddControllersWithViews(options =>
+        TurkceDogrulama.FormMesajlariniAyarla(options))
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(TurkceDogrulama.ApiDogrulamaYanitiniAyarla);
+builder.Services.Configure<ProblemDetailsOptions>(TurkceDogrulama.ProblemBasliklariniAyarla);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
