@@ -2,9 +2,48 @@
 
 Yazılım ekiplerinin projelerini çevik (Agile / Scrum) yöntemle planlayıp takip edebilmesi için geliştirilen web tabanlı proje yönetim portalı. Ekipler projelerini, sprintlerini ve görevlerini tek yerden yönetir; görevler Kanban panosunda takip edilir.
 
-BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları dersi dönem projesidir (2026–2027 Güz).
+BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları dersi dönem projesidir (2026–2027 Güz). Aynı API'yi kullanan Flutter mobil uygulaması ayrı depodadır: [burcusoyugur/AgileHub-Mobil](https://github.com/burcusoyugur/AgileHub-Mobil).
 
-## Ekip
+| Ana sayfa | Kanban panosu | Sprint özeti ve burndown |
+| --- | --- | --- |
+| ![Ana sayfa](docs/ekran/ana-sayfa.png) | ![Kanban panosu](docs/ekran/kanban.png) | ![Sprint özeti](docs/ekran/sprint-ozeti.png) |
+| **Görevlerim** | **Yönetici paneli** | **Telefon görünümü (360 px)** |
+| ![Görevlerim](docs/ekran/gorevlerim.png) | ![Yönetici paneli](docs/ekran/yonetim-projeler.png) | ![Telefonda Kanban](docs/ekran/telefon-kanban.png) |
+
+## Özellikler
+
+1. **Kayıt ve giriş:** e-posta ve şifreyle hesap açma, giriş, çıkış. Hata mesajları Türkçe.
+2. **Projeler ve üyeler:** proje oluşturma, düzenleme, silme; e-postayla üye ekleme, üyeyi çıkarma, proje rolü verme.
+3. **Backlog:** öncelik, story point (0–100), sorumlu kişi ve etiketle görev ekleme, düzenleme, silme.
+4. **Sprintler:** başlangıç–bitiş tarihli sprint oluşturma, başlatma, tamamlama. Sprint planlamada görevleri backlog'dan sprinte alma, sprintten çıkarma. Tamamlanan sprintin bitmeyen görevleri backlog'a döner.
+5. **Kanban panosu:** Yapılacak – Yapılıyor – Test – Bitti sütunları; görevler ◀ ▶ düğmeleriyle taşınır.
+6. **Görev detayı, yorumlar ve etiketler:** görevin bütün bilgileri, yorum yazma ve silme, etiket atama.
+7. **Arama ve filtre:** backlog'da başlıkta arama, öncelik ve etikete göre filtre.
+8. **Sprint özeti ve burndown grafiği:** story point'e göre ilerleme, duruma ve kişiye göre dağılım, bitmeyen işler, günlük kalan iş grafiği (Chart.js).
+9. **Görevlerim:** bana atanan görevler, bütün projelerden tek listede.
+10. **Yönetici paneli:** kullanıcılar (arama, rol değiştirme, kilitleme), projeler (arama, sahipliği devretme, silme), etiketler.
+11. **Web API:** görevler için CRUD ve mobilin kullandığı bütün uçlar; JWT ile giriş, Swagger ile test.
+12. **Mobil uyum:** 360 px telefondan masaüstüne kadar bütün sayfalar; dar ekranda tablolar kart görünümüne geçer.
+
+## Roller
+
+Sistemde iki seviye rol vardır. **Site rolü** (`Yonetici` / `Kullanici`) bütün siteyi, **proje rolü** (`Yonetici` / `Uye`) yalnızca o projeyi kapsar. Projeyi oluşturan kişi o projenin yöneticisi olur.
+
+| İşlem | Site yöneticisi | Proje yöneticisi | Proje üyesi |
+| --- | --- | --- | --- |
+| Proje oluşturma | ✅ | ✅ | ✅ |
+| Projeyi görme, görev / sprint / yorum işleri | Üyesi olduğu projelerde | ✅ | ✅ |
+| Proje ayarlarını düzenleme, üye ekleme / çıkarma, proje rolü verme | Üyesi olduğu projelerde | ✅ | ❌ |
+| Projeyi silme | Yönetici panelinden, bütün projeler | Yalnızca projeyi oluşturan | ❌ |
+| Yorumu silme | Yalnızca kendi yorumu | Yalnızca kendi yorumu | Yalnızca kendi yorumu |
+| Yönetici paneli: kullanıcılar, roller, kilitleme | ✅ | ❌ | ❌ |
+| Yönetici paneli: bütün projeler, sahiplik devri | ✅ | ❌ | ❌ |
+| Etiketleri yönetme (ekle / düzenle / sil) | ✅ | ❌ | ❌ |
+| Göreve etiket atama | Üyesi olduğu projelerde | ✅ | ✅ |
+
+Yönetici kendi rolünü kaldıramaz ve kendini kilitleyemez; sitede en az bir yönetici kalır. Üye olunmayan projeye erişmeye çalışınca web'de "Erişim yok" sayfası, API'de `403` döner.
+
+## Ekip ve haftalar
 
 | Ad Soyad | GitHub |
 | --- | --- |
@@ -12,6 +51,20 @@ BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları dersi dönem projesidir (2026
 | Şahyan Burcu Soyuğur | [@burcusoyugur](https://github.com/burcusoyugur) |
 | Esra Meriç Topaktaş | [@esrameric](https://github.com/esrameric) |
 | Erkim Berk Ünsal | [@erkimberk](https://github.com/erkimberk) |
+
+| Hafta | Tarih | Lider | İş ve yapan |
+| --- | --- | --- | --- |
+| 1 | 21–25 Eki | Gözde | Proje kurulumu, veritabanı modelleri, ilk migration (hep birlikte) |
+| 2 | 26 Eki – 1 Kas | Gözde | Giriş/kayıt (Burcu), roller (Gözde), proje işlemleri (Esra), üye ekleme (Erkim) |
+| 3 | 2–8 Kas | Esra | Görev işlemleri (Esra), sprint işlemleri (Erkim), sprinte atama (Gözde), ana sayfa (Burcu) |
+| 4 | 16–22 Kas | Esra | API listeleme (Erkim), API ekleme/güncelleme/silme (Gözde), Swagger testleri (Burcu), demo verisi (Esra); 1. gösterim |
+| 5 | 23–29 Kas | Burcu | Kanban panosu (Gözde), durum güncelleme (Esra), görev detayı (Burcu), yorumlar (Erkim) |
+| 6 | 30 Kas – 6 Ara | Burcu | Etiketler (Burcu), arama/filtre (Erkim), kullanıcı ve rol yönetimi (Esra), proje erişim yetkileri (Gözde) |
+| 7 | 7–13 Ara | Erkim | Proje yönetimi (Esra), burndown grafiği (Burcu), sprint özeti (Gözde), Görevlerim (Erkim) |
+| 8 | 14–20 Ara | Erkim | Mobil uyum (Burcu), doğrulamalar (Esra), testler (Gözde), README (Erkim) |
+| 9 | 21–23 Ara | Erkim | 2. gösterim (23 Aralık), son düzeltmeler (hep birlikte) |
+
+9–15 Kasım vize haftası plana dahil değildir.
 
 ## Kullanılan teknolojiler
 
@@ -21,6 +74,8 @@ BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları dersi dönem projesidir (2026
 - ASP.NET Core Identity (giriş ve roller)
 - Swagger (Web API testi)
 - Bootstrap 5
+- Chart.js (burndown grafiği)
+- xUnit ve bellek içi SQLite (otomatik testler)
 
 ## Gereksinimler
 
@@ -76,6 +131,75 @@ dotnet run
 ```
 
 Terminalde yazan adresi (ör. `http://localhost:5203`) tarayıcıda açın. API uç noktaları geliştirme ortamında `/swagger` adresinden test edilebilir.
+
+**5. Kodu güncelledikten sonra**
+
+`git pull` ile `Migrations/` klasörüne yeni dosya geldiyse (ör. 7. haftanın `GorevTamamlanmaTarihi` migration'ı) veritabanını güncelleyin:
+
+```
+dotnet ef database update
+```
+
+**Veritabanını sıfırlama:** demo verisi yalnızca boş veritabanında eklenir. Burndown grafiğinin demo verisiyle düzgün görünmesi ya da gösterimden önce temiz veri için veritabanını silip baştan kurun:
+
+```
+dotnet ef database drop -f
+dotnet ef database update
+dotnet run
+```
+
+**Telefondan açma:** web sitesini aynı ağdaki bir telefondan ya da mobil uygulamayı gerçek telefonla denemek için sunucuyu bütün ağ arayüzlerinde başlatın ve telefondan `http://<bilgisayarın IP adresi>:5203` adresini açın:
+
+```
+dotnet run --urls http://0.0.0.0:5203
+```
+
+## Başlangıç verileri (seed)
+
+Uygulama her açılışta `Data/SeedData.cs` içindeki kodu çalıştırır ve eksik olan başlangıç verilerini ekler (var olanları tekrar eklemez):
+
+| Veri | Açıklama |
+| --- | --- |
+| Roller | `Yonetici`, `Kullanici` |
+| Yönetici hesabı | E-posta: `admin@agilehub.local`, şifre: 3. adımda ayarladığınız şifre. Yonetici rolüne atanır. |
+| Test kullanıcısı | Yalnızca geliştirme ortamında. E-posta: `test@agilehub.local`, şifre: yönetici şifresiyle aynı. Kullanici rolüne atanır. |
+| Etiketler | Hata, Özellik, İyileştirme |
+
+Şifre ayarlanmamışsa yönetici hesabı oluşturulmaz ve terminalde bir uyarı görünür.
+
+## Demo verisi
+
+Geliştirme ortamında, veritabanında **hiç proje yoksa** uygulama açılırken `Data/DemoVerisi.cs` gösterim ve testler için örnek bir proje ortamı oluşturur. Veritabanında proje varsa hiçbir şey eklemez; ikinci açılışta kayıtlar çoğalmaz, elle girilen veri bozulmaz. Projeler ve sprintler mobildeki `SampleData` ile aynıdır.
+
+| Proje | Üyeler | Sprintler | Görev |
+| --- | --- | --- | --- |
+| AgileHub Mobil | admin (oluşturan) + 4 ekip üyesi | Sprint 1 ve 2 `Tamamlandı`, Sprint 3 **`Aktif`**, Sprint 4 `Planlanıyor` | 16 (3'ü backlog'da) |
+| AgileHub Web | admin (oluşturan) + 4 ekip üyesi | Sprint 1 `Tamamlandı`, Sprint 2 **`Aktif`**, Raporlama denemesi `İptalEdildi` | 11 (2'si backlog'da) |
+| Kütüphane Otomasyonu | admin (oluşturan) + test | Sprint yok (boş durumlar için) | 3 (hepsi backlog'da) |
+
+- Tarihler uygulamanın açıldığı güne göre hesaplanır: aktif sprintler bugünden 5 gün önce başlar, 9 gün sonra biter.
+- Görevlerde her durum ve öncelikten örnek var; birkaçı atanmamış, birkaçının story point'i yok. `admin@agilehub.local`'e 6 açık görev atanmıştır (ana sayfadaki "Bana atanan görevler" için).
+- Aktif sprint görevlerinde farklı kişilerden yorumlar, bazı görevlerde `Hata`, `Özellik`, `İyileştirme` etiketleri var.
+- `test@agilehub.local` ilk iki projenin üyesi değildir; 403 senaryoları için kullanılabilir.
+
+Demo hesapları (şifre: `SeedAdmin:Password` ile ayarladığınız şifre; ayarlı değilse demo verisi eklenmez ve terminalde uyarı görünür):
+
+| E-posta | Ad Soyad |
+| --- | --- |
+| `admin@agilehub.local` | Sistem Yöneticisi |
+| `test@agilehub.local` | Test Kullanıcı |
+| `esra@agilehub.local` | Esra Meriç Topaktaş |
+| `erkim@agilehub.local` | Erkim Berk Ünsal |
+| `gozde@agilehub.local` | Gözde Sarı |
+| `burcu@agilehub.local` | Burcu Soyuğur |
+
+Veritabanını sıfırlayıp demo verisini baştan oluşturmak için (`AgileHub` klasöründe):
+
+```
+dotnet ef database drop -f
+dotnet ef database update
+dotnet run
+```
 
 ## Mobil kimlik doğrulama API'si
 
@@ -158,6 +282,10 @@ Enum alanları sayı değil ad olarak gönderilir ve döner: `"oncelik": "Yuksek
 `AgileHub/AgileHub.http` bütün test isteklerini içerir. VS Code'da **REST Client** eklentisiyle (veya Visual Studio'da) açılır; her isteğin üstündeki **Send Request** ile gönderilir. Giriş isteklerinin döndürdüğü token'lar sonraki isteklere kendiliğinden aktarılır.
 
 Şifre dosyaya yazılmaz. `AgileHub/AgileHub/.env` dosyası oluşturup içine `SEED_PASSWORD=<yönetici şifresi>` yazın; `.env` dosyaları `.gitignore`'dadır. `@projeId` değişkenine yöneticinin üyesi olduğu, test kullanıcısının üyesi olmadığı bir projenin kimliğini yazın.
+
+Dosyadaki bölümler: 1. Kimlik doğrulama · 2. Projeler · 3. Sprintler · 4. Görevler: okuma · 5. Görevler: yazma · 6. Görev durumu · 7. Yorumlar · 8. Burndown · 9. Sprint özeti · 10. Görevlerim · 11. Doğrulama (hatalı istekler).
+
+## Test
 
 ### Test sonuçları
 
@@ -246,53 +374,6 @@ dotnet test AgileHub.Tests
 | `ProjeYonetimServisi` | 8 | Üye olmayana sahiplik devri geçersiz, devredince yeni sahip `Yonetici`, silince görev / sprint / üyelik kalmaz |
 | `YorumServisi` | 11 | Boş ve 2000 karakteri aşan yorum geçersiz, yorumu yalnızca yazan siler, sıralama |
 
-## Başlangıç verileri (seed)
-
-Uygulama her açılışta `Data/SeedData.cs` içindeki kodu çalıştırır ve eksik olan başlangıç verilerini ekler (var olanları tekrar eklemez):
-
-| Veri | Açıklama |
-| --- | --- |
-| Roller | `Yonetici`, `Kullanici` |
-| Yönetici hesabı | E-posta: `admin@agilehub.local`, şifre: 3. adımda ayarladığınız şifre. Yonetici rolüne atanır. |
-| Test kullanıcısı | Yalnızca geliştirme ortamında. E-posta: `test@agilehub.local`, şifre: yönetici şifresiyle aynı. Kullanici rolüne atanır. |
-| Etiketler | Hata, Özellik, İyileştirme |
-
-Şifre ayarlanmamışsa yönetici hesabı oluşturulmaz ve terminalde bir uyarı görünür.
-
-## Demo verisi
-
-Geliştirme ortamında, veritabanında **hiç proje yoksa** uygulama açılırken `Data/DemoVerisi.cs` gösterim ve testler için örnek bir proje ortamı oluşturur. Veritabanında proje varsa hiçbir şey eklemez; ikinci açılışta kayıtlar çoğalmaz, elle girilen veri bozulmaz. Projeler ve sprintler mobildeki `SampleData` ile aynıdır.
-
-| Proje | Üyeler | Sprintler | Görev |
-| --- | --- | --- | --- |
-| AgileHub Mobil | admin (oluşturan) + 4 ekip üyesi | Sprint 1 ve 2 `Tamamlandı`, Sprint 3 **`Aktif`**, Sprint 4 `Planlanıyor` | 16 (3'ü backlog'da) |
-| AgileHub Web | admin (oluşturan) + 4 ekip üyesi | Sprint 1 `Tamamlandı`, Sprint 2 **`Aktif`**, Raporlama denemesi `İptalEdildi` | 11 (2'si backlog'da) |
-| Kütüphane Otomasyonu | admin (oluşturan) + test | Sprint yok (boş durumlar için) | 3 (hepsi backlog'da) |
-
-- Tarihler uygulamanın açıldığı güne göre hesaplanır: aktif sprintler bugünden 5 gün önce başlar, 9 gün sonra biter.
-- Görevlerde her durum ve öncelikten örnek var; birkaçı atanmamış, birkaçının story point'i yok. `admin@agilehub.local`'e 6 açık görev atanmıştır (ana sayfadaki "Bana atanan görevler" için).
-- Aktif sprint görevlerinde farklı kişilerden yorumlar, bazı görevlerde `Hata`, `Özellik`, `İyileştirme` etiketleri var.
-- `test@agilehub.local` ilk iki projenin üyesi değildir; 403 senaryoları için kullanılabilir.
-
-Demo hesapları (şifre: `SeedAdmin:Password` ile ayarladığınız şifre; ayarlı değilse demo verisi eklenmez ve terminalde uyarı görünür):
-
-| E-posta | Ad Soyad |
-| --- | --- |
-| `admin@agilehub.local` | Sistem Yöneticisi |
-| `test@agilehub.local` | Test Kullanıcı |
-| `esra@agilehub.local` | Esra Meriç Topaktaş |
-| `erkim@agilehub.local` | Erkim Berk Ünsal |
-| `gozde@agilehub.local` | Gözde Sarı |
-| `burcu@agilehub.local` | Burcu Soyuğur |
-
-Veritabanını sıfırlayıp demo verisini baştan oluşturmak için (`AgileHub` klasöründe):
-
-```
-dotnet ef database drop -f
-dotnet ef database update
-dotnet run
-```
-
 ## Yeni bir migration eklendiğinde
 
 Modelde değişiklik yapan kişi migration oluşturur:
@@ -340,12 +421,38 @@ docs(hafta2): commit kurallarını README'ye ekle
 
 | Klasör / dosya | İçerik |
 | --- | --- |
-| `Models/` | Varlık sınıfları (Proje, Sprint, Gorev, Yorum, Etiket...) |
-| `Data/` | `ApplicationDbContext` ve başlangıç verileri (`SeedData`) |
-| `Migrations/` | EF Core migration dosyaları |
-| `Controllers/` | MVC ve API controller'ları |
-| `Services/` | Yardımcı servisler (`JwtServisi`) |
-| `Views/` | Razor sayfaları |
-| `appsettings.json` | Uygulama ayarları ve veritabanı bağlantı cümlesi |
-| `Program.cs` | Uygulamanın başlangıç noktası ve servis ayarları |
-| `AgileHub.http` | API test istekleri (VS Code REST Client) |
+| `AgileHub/Models/` | Varlık sınıfları (Proje, Sprint, Gorev, Yorum, Etiket...), form modelleri, API DTO'ları |
+| `AgileHub/Data/` | `ApplicationDbContext`, başlangıç verileri (`SeedData`), demo verisi (`DemoVerisi`) |
+| `AgileHub/Migrations/` | EF Core migration dosyaları |
+| `AgileHub/Controllers/` | MVC controller'ları (HTML sayfalar) |
+| `AgileHub/Controllers/Api/` | Web API controller'ları (`/api/...`, JWT ile) |
+| `AgileHub/Services/` | İş kuralları; web ve API aynı servisleri kullanır (aşağıda) |
+| `AgileHub/Views/` | Razor sayfaları |
+| `AgileHub/wwwroot/css/` | Stil dosyaları; `mobil.css` dar ekran düzeni |
+| `AgileHub/wwwroot/js/` | `pano.js` (Kanban), `burndown.js` (grafik) |
+| `AgileHub/wwwroot/lib/` | Bootstrap, jQuery doğrulama, Chart.js |
+| `AgileHub/appsettings.json` | Uygulama ayarları ve veritabanı bağlantı cümlesi |
+| `AgileHub/Program.cs` | Uygulamanın başlangıç noktası ve servis ayarları |
+| `AgileHub/AgileHub.http` | API test istekleri (VS Code REST Client) |
+| `AgileHub.Tests/` | xUnit servis testleri (bellek içi SQLite) |
+
+| Servis | Ne yapar |
+| --- | --- |
+| `AnaSayfaServisi` | Ana sayfa panosunun verileri (aktif sprintler, bana atananlar, yaklaşan bitişler) |
+| `BurndownServisi` | Sprintin günlük kalan story point'i ve ideal çizgi |
+| `DtoDonusumleri` | Varlıklardan API DTO'larına dönüşüm |
+| `EtiketServisi` | Etiket yönetimi ve göreve etiket atama |
+| `GorevServisi` | Görev ekleme, düzenleme, silme, durum, arama/filtre |
+| `GorevlerimServisi` | Kullanıcıya atanmış görevler, bütün projelerden |
+| `IslemSonucu` | Servislerin ortak sonuç tipi (başarılı / bulunamadı / yetkisiz / geçersiz) |
+| `JwtServisi` | Mobil giriş için JWT üretimi |
+| `KullaniciYonetimServisi` | Yönetici panelinde kullanıcı, rol, kilitleme |
+| `ProjeServisi` | Proje işlemleri ve üye yönetimi |
+| `ProjeYetkiServisi` | Üyelik ve proje rolü kontrolleri (web ve API ortak) |
+| `ProjeYonetimServisi` | Yönetici panelinde bütün projeler, sahiplik devri, silme |
+| `SprintAtamaServisi` | Görevi sprinte alma / sprintten çıkarma |
+| `SprintOzetiServisi` | Sprint ilerlemesi ve dağılımları |
+| `SprintServisi` | Sprint ekleme, düzenleme, başlatma, tamamlama |
+| `TurkceDogrulama` | Model bağlama ve API doğrulama mesajlarının Türkçesi |
+| `TurkceIdentityHataAciklayici` | Identity hata mesajlarının Türkçesi |
+| `YorumServisi` | Yorum listeleme, ekleme, silme |
