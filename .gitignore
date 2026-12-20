@@ -427,5 +427,6 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 
-# Ekip içi notlar (WhatsApp üzerinden paylaşılır, depoya girmez)
-docs/
+# Ekip içi notlar (WhatsApp üzerinden paylaşılır, depoya girmez); README ekran görüntüleri hariç
+docs/*
+!docs/ekran/
